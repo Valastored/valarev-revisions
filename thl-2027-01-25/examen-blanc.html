@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>THL - Examen blanc</title>
+<style>
+:root{--fg:#1b1f24;--ac:#2456c9;--mut:#5b6573;--ok:#12803c;--ko:#b3261e;--card:#f3f5fa;--bd:#d5dae3}
+*{box-sizing:border-box}
+body{font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;max-width:860px;margin:0 auto;padding:12px;color:var(--fg);background:#fff}
+a{color:var(--ac)}
+h1{font-size:1.5rem;margin:.4em 0}
+h2{font-size:1.15rem;margin:1.4em 0 .4em;border-bottom:2px solid var(--bd);padding-bottom:3px}
+.top{font-size:.9rem;margin-bottom:6px}
+#bar{position:sticky;top:0;background:#fff;border-bottom:2px solid var(--ac);padding:6px 0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#clock{font:700 1.5rem ui-monospace,Consolas,monospace}
+#clock.low{color:var(--ko)}
+button{font:inherit;padding:6px 12px;border:1px solid var(--ac);background:#fff;color:var(--ac);border-radius:6px;cursor:pointer}
+button.pri{background:var(--ac);color:#fff}
+input[type=text]{font:inherit;padding:4px 6px;border:1px solid var(--bd);border-radius:6px;width:11em;max-width:100%}
+input.w{width:4.5em}
+.q{margin:8px 0;padding:6px 10px;background:var(--card);border-radius:8px}
+.mut{color:var(--mut);font-size:.9rem}
+code{font-family:ui-monospace,Consolas,monospace;background:#eef1f7;padding:0 4px;border-radius:3px}
+table{border-collapse:collapse}
+td,th{border:1px solid var(--bd);padding:4px 8px;text-align:center}
+#corr{display:none}
+.good{background:#e6f5ea!important}.bad{background:#fbe5e3!important}
+.ans{border-left:4px solid var(--ok);padding-left:8px;margin:8px 0}
+#score{font-size:1.2rem;font-weight:700}
+@media print{.top,#bar button{display:none}#corr{display:block}a{color:#000}}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">Sommaire</a> | <a href="cours.html">Cours</a> | <a href="fiche.html">Fiche</a> | <a href="express.html">Express</a></div>
+<h1>Examen blanc THL</h1>
+<p class="mut">Format calqué sur les annales récentes : 60 minutes, 20 points, sans document, questions vrai/faux, réponses courtes, un lexer Flex, une table LL(1), un tableau Bison. Questions originales (même type que les annales, pas leurs énoncés). Lance le minuteur, réponds seul, puis clique sur « Terminer ». Barème : exercice 1 : 7 pts (1 par question), exercice 2 : 3 pts, exercice 3 : 2 pts, exercice 4 : 5 pts, exercice 5 : 3 pts (¼ par case). Pas de points négatifs.</p>
+<div id="bar"><span id="clock">60:00</span><button class="pri" id="go" onclick="start()">Démarrer</button><button onclick="finish()">Terminer et corriger</button><span id="score"></span></div>
+
+<h2>Exercice 1 : vrai ou faux (7 pts)</h2>
+<div id="ex1"></div>
+
+<h2>Exercice 2 : lexer Flex (3 pts)</h2>
+<p>Variable globale <code>int n = 0;</code>. Règles dans cet ordre (une règle sans sortie ne sert qu'à avancer) :</p>
+<table>
+<tr><th>motif</th><th>action</th></tr>
+<tr><td><code>[0-9]</code></td><td>afficher <code>d</code></td></tr>
+<tr><td><code>[0-9]{3}</code></td><td>afficher <code>T</code></td></tr>
+<tr><td><code>ab</code></td><td><code>printf("%d", n++);</code></td></tr>
+<tr><td><code>[a-z]</code></td><td>afficher <code>L</code></td></tr>
+<tr><td><code>[a-z]{3}</code></td><td>afficher <code>W</code></td></tr>
+<tr><td><code>;</code></td><td><code>continue</code> (rien affiché)</td></tr>
+<tr><td><code>.</code></td><td>afficher <code>_</code></td></tr>
+</table>
+<p>Donne ce qui est affiché pour chaque entrée (on repart avec <code>n = 0</code> à chaque entrée). Chaque réponse : 1 pt.</p>
+<div class="q">12345 : <input type="text" id="l1"></div>
+<div class="q">abab : <input type="text" id="l2"></div>
+<div class="q">9ab+c;ab : <input type="text" id="l3"></div>
+
+<h2>Exercice 3 : automate (2 pts)</h2>
+<p>Alphabet {a, b}. Langage : mots dont le nombre de a est pair <em>et</em> le nombre de b est multiple de 3. DFA minimal complet.</p>
+<div class="q">Nombre d'états : <input class="w" type="text" id="a1"> (1 pt) &nbsp; Nombre d'arêtes : <input class="w" type="text" id="a2"> (1 pt)</div>
+
+<h2>Exercice 4 : analyse LL(1) (5 pts)</h2>
+<p>Règles : 0 Z→S$ ; 1 S→AB ; 2 A→aA ; 3 A→ε ; 4 B→bB ; 5 B→c. Chaque question : 1 pt. Les ensembles s'écrivent comme tu veux (par exemple a,b).</p>
+<div class="q">Null = <input class="w" type="text" id="g1"></div>
+<div class="q">First(S) = <input class="w" type="text" id="g2"></div>
+<div class="q">Follow(A) = <input class="w" type="text" id="g3"></div>
+<div class="q">Numéro de la règle dans la case (A, c) : <input class="w" type="text" id="g4"></div>
+<div class="q">Dérivation gauche de <code>aabc$</code> (suite des numéros, sans espace) : <input type="text" id="g5"></div>
+
+<h2>Exercice 5 : Bison (3 pts)</h2>
+<p>Grammaire : <code>E: E "-" E { $$ = $1 - $3; } | E "*" E { $$ = $1 * $3; } | n</code>. Quatre déclarations possibles (lues de haut en bas) :
+A : <code>%left "-"</code> puis <code>%left "*"</code> ; B : <code>%right "-"</code> puis <code>%left "*"</code> ; C : <code>%left "*"</code> puis <code>%left "-"</code> ; D : <code>%nonassoc "-"</code> puis <code>%left "*"</code>. Pour chaque case, donne la valeur calculée, ou E si erreur de syntaxe (¼ pt par case).</p>
+<table id="t5"><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></table>
+
+<div id="corr">
+<h2>Correction justifiée</h2>
+<h3>Exercice 1</h3>
+<div class="ans"><b>1. Vrai.</b> Les suffixes de ab sont ab, b, ε ; ceux de c sont c, ε. L'union est {ab, b, c, ε}.</div>
+<div class="ans"><b>2. Vrai.</b> Loi de De Morgan sur les ensembles : un mot n'est dans aucun des deux langages exactement s'il est hors de L1 et hors de L2.</div>
+<div class="ans"><b>3. Faux.</b> Contre-exemple L1 = {a} et L2 = {ε, a} : les deux étoiles valent a*, mais L1 ≠ L2.</div>
+<div class="ans"><b>4. Faux.</b> Concaténer avec ∅ donne ∅ (aucun mot à coller) : ∅e ≡ ∅, qui n'est pas e en général.</div>
+<div class="ans"><b>5. Faux.</b> {aⁿbⁿ} est hors-contexte (S→aSb | ε) mais pas rationnel : un DFA devrait mémoriser n, nombre non borné.</div>
+<div class="ans"><b>6. Vrai.</b> S→Sa | b engendre b a* : grammaire linéaire à gauche, le langage est rationnel.</div>
+<div class="ans"><b>7. Vrai.</b> A→α• demande de réduire, B→β•cγ demande de lire c : conflit shift/reduce.</div>
+
+<h3>Exercice 2</h3>
+<div class="ans"><b>12345 → Tdd.</b> En position 0, [0-9] reconnaît 1 caractère, [0-9]{3} en reconnaît 3 : le plus long gagne, T (lexème 123). Reste 4 puis 5, un chiffre à la fois : d, d.</div>
+<div class="ans"><b>abab → WL.</b> Piège : à la position 0, <code>ab</code> fait 2 caractères mais [a-z]{3} reconnaît « aba », 3 caractères : W gagne. Reste « b » : une lettre seule, L. La règle ab n'est jamais utilisée.</div>
+<div class="ans"><b>9ab+c;ab → d0_L1.</b> 9 : d. « ab+ » : [a-z]{3} impossible (le + n'est pas une lettre), ab (2) bat [a-z] (1) : affiche n = 0 puis n devient 1. « + » : seule la règle point s'applique : _. « c » suivi de « ; » : une lettre, L. « ; » : continue, rien. « ab » : affiche n = 1 (puis n = 2).</div>
+
+<h3>Exercice 3</h3>
+<div class="ans"><b>6 états, 12 arêtes.</b> Deux compteurs indépendants car lettres différentes : a modulo 2 et b modulo 3, soit 2 × 3 = 6 états (le couple de compteurs). DFA complet sur 2 lettres : 6 × 2 = 12 arêtes. Un seul état initial (0,0) et un seul final (0,0) aussi. (Le ppcm ne s'applique pas ici : il ne vaut que si les deux conditions portent sur la même lettre.)</div>
+
+<h3>Exercice 4</h3>
+<div class="ans"><b>Null = {A}.</b> A→ε est nulle. S→AB n'est pas nulle car B ne l'est pas (B donne b… ou c).</div>
+<div class="ans"><b>First(S) = {a, b, c}.</b> S→AB : First(A) = {a} ; A est nul, donc on ajoute First(B) = {b, c}.</div>
+<div class="ans"><b>Follow(A) = {b, c}.</b> A apparaît dans S→AB, suivi de B : First(B) = {b, c}. B n'étant pas nul, on s'arrête (pas d'héritage de Follow(S)). Dans A→aA, A est en fin de règle : on ajoute Follow(A) lui-même, sans changement.</div>
+<div class="ans"><b>Case (A, c) = règle 3.</b> c ∉ First(aA) = {a}, mais A→ε est nulle et c ∈ Follow(A). La table complète : S : a, b, c → 1 ; A : a → 2, b, c → 3 ; B : b → 4, c → 5 ; Z : a, b, c → 0. Aucun conflit, la grammaire est LL(1).</div>
+<div class="ans"><b>Dérivation gauche de aabc$ : 0122345.</b> Z→S$ (0), S→AB (1), A→aA (2), A→aA (2), A→ε car la lettre suivante est b (3), B→bB (4), B→c (5). On vérifie : aa · ε · b · c · $ donne bien aabc$.</div>
+
+<h3>Exercice 5</h3>
+<table>
+<tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+<tr><th>9-4-2</th><td>3</td><td>7</td><td>3</td><td>E</td></tr>
+<tr><th>2*5-3</th><td>7</td><td>7</td><td>4</td><td>7</td></tr>
+<tr><th>8-2*3</th><td>2</td><td>2</td><td>18</td><td>2</td></tr>
+</table>
+<div class="ans">A : * plus bas donc plus prioritaire, - associatif à gauche : 9-4-2 = (9-4)-2 = 3 ; 2*5-3 = 10-3 = 7 ; 8-2*3 = 8-6 = 2.<br>
+B : - est %right, donc 9-(4-2) = 7 ; les autres lignes comme A car * reste prioritaire.<br>
+C : l'ordre est inversé, - plus prioritaire que * : 2*5-3 = 2*(5-3) = 4 ; 8-2*3 = (8-2)*3 = 18 ; 9-4-2 reste (9-4)-2 = 3 (%left).<br>
+D : nonassoc sur -, donc 9-4-2 (deux - de même niveau) est une erreur ; les expressions avec un seul - passent, avec * prioritaire : 7 et 2.</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const E1=[
+['Suff({ab, c}) = {ab, b, c, ε}.','V'],
+['Le complément de L1 ∪ L2 est égal à complément(L1) ∩ complément(L2).','V'],
+['Si L1* = L2*, alors L1 = L2.','F'],
+['∅e ≡ e pour toute expression rationnelle e.','F'],
+['{aⁿbⁿ | n ≥ 0} est un langage rationnel.','F'],
+['La grammaire S→Sa | b engendre un langage rationnel.','V'],
+['Un état LR(0) contenant A→α• et B→β•cγ (c terminal) présente un conflit shift/reduce.','V']];
+$('ex1').innerHTML=E1.map((q,i)=>'<div class="q" id="r'+i+'">'+(i+1)+'. '+q[0]+' <label><input type="radio" name="q'+i+'" value="V"> Vrai</label> <label><input type="radio" name="q'+i+'" value="F"> Faux</label></div>').join('');
+const R5=['9-4-2','2*5-3','8-2*3'];
+$('t5').innerHTML+=R5.map((r,i)=>'<tr><th>'+r+'</th>'+[0,1,2,3].map(j=>'<td><input class="w" type="text" id="e'+i+j+'"></td>').join('')+'</tr>').join('');
+let t=3600,iv=null,done=false;
+function show(){const m=Math.floor(t/60),s=t%60;$('clock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('clock').classList.toggle('low',t<=300);}
+function start(){if(iv||done)return;$('go').disabled=true;iv=setInterval(()=>{t--;show();if(t<=0)finish();},1000);}
+const setN=s=>s.toLowerCase().replace(/[^a-z0-9$()+*\-]/g,'').split('').sort().join('');
+function mark(id,ok){$(id).classList.add(ok?'good':'bad');return ok?1:0;}
+function finish(){
+  if(done)return;done=true;clearInterval(iv);
+  let sc=0;
+  E1.forEach((q,i)=>{const c=document.querySelector('input[name=q'+i+']:checked');sc+=mark('r'+i,c&&c.value===q[1]);});
+  const L=[['l1','Tdd'],['l2','WL'],['l3','d0_L1']];
+  L.forEach(([id,v])=>{sc+=mark(id,$(id).value.trim()===v);});
+  sc+=mark('a1',$('a1').value.trim()==='6');sc+=mark('a2',$('a2').value.trim()==='12');
+  sc+=mark('g1',setN($('g1').value)==='a');sc+=mark('g2',setN($('g2').value)==='abc');sc+=mark('g3',setN($('g3').value)==='bc');
+  sc+=mark('g4',$('g4').value.trim()==='3');sc+=mark('g5',$('g5').value.replace(/\D/g,'')==='0122345');
+  const ans=[['3','7','3','E'],['7','7','4','7'],['2','2','18','2']];let c5=0;
+  ans.forEach((row,i)=>row.forEach((v,j)=>{const x=$('e'+i+j).value.trim().toUpperCase();c5+=mark('e'+i+j,x===v||(v==='E'&&x==='ERREUR'))*0.25;}));
+  sc+=c5;
+  $('score').textContent='Note : '+sc.toFixed(2).replace(/\.?0+$/,'')+' / 20';
+  $('corr').style.display='block';$('go').disabled=true;
+  $('corr').scrollIntoView();
+}
+show();
+</script>
+</body>
+</html>

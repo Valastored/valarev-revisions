@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>THL - Fiche ciblée</title>
+<style>
+:root{--fg:#1b1f24;--ac:#2456c9;--mut:#5b6573;--ok:#12803c;--ko:#b3261e;--card:#f3f5fa;--bd:#d5dae3}
+*{box-sizing:border-box}
+body{font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;max-width:860px;margin:0 auto;padding:12px;color:var(--fg);background:#fff}
+a{color:var(--ac)}
+h1{font-size:1.5rem;margin:.4em 0}
+h2{font-size:1.2rem;margin:1.5em 0 .4em;border-bottom:2px solid var(--bd);padding-bottom:3px}
+h3{font-size:1rem;margin:1em 0 .2em}
+.top{font-size:.9rem;margin-bottom:6px}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid var(--bd);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+.trap{border-left:4px solid var(--ko);background:#fdf1f0;padding:5px 10px;margin:6px 0}
+.meth{border-left:4px solid var(--ac);background:var(--card);padding:5px 10px;margin:6px 0}
+code{font-family:ui-monospace,Consolas,monospace;background:#eef1f7;padding:0 4px;border-radius:3px}
+.tag{font-size:.8rem;padding:1px 6px;border-radius:8px;color:#fff;white-space:nowrap}
+.c{background:var(--ok)}.mt{background:var(--ac)}.p{background:var(--ko)}
+@media print{.top{display:none}a{color:#000}}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">Sommaire</a> | <a href="cours.html">Cours</a> | <a href="examen-blanc.html">Examen blanc</a> | <a href="express.html">Express</a></div>
+<h1>Fiche ciblée THL</h1>
+<p>Construite d'après les annales de la matière (sessions récentes, même cours que cette année) : on y retrouve toujours les mêmes blocs. Légende : <span class="tag c">par cœur</span> <span class="tag mt">méthode à dérouler</span> <span class="tag p">piège</span>.</p>
+
+<h2>1. Ce qui tombe (par ordre de rentabilité)</h2>
+<table>
+<tr><th>Bloc</th><th>Forme habituelle</th><th>Type</th></tr>
+<tr><td>Lexer Flex</td><td>Règles données, 5 à 6 entrées, tu donnes la sortie. Souvent 4 à 6 points sur 20.</td><td><span class="tag mt">méthode</span></td></tr>
+<tr><td>Table LL(1)</td><td>Grammaire avec règles numérotées : Null, First, Follow, une case de la table, une dérivation gauche sous forme de suite de numéros.</td><td><span class="tag mt">méthode</span></td></tr>
+<tr><td>LR(0) / SLR / LR(1)</td><td>Nombre d'états, de règles pointées, de successeurs, règles en conflit, « est-elle SLR(1) ? LR(1) ? ».</td><td><span class="tag mt">méthode</span></td></tr>
+<tr><td>Priorités Bison</td><td>Grammaire d'expressions + déclarations %left/%right ; tableau de résultats sur quelques calculs.</td><td><span class="tag mt">méthode</span></td></tr>
+<tr><td>Automate produit</td><td>Nombre d'états et d'arêtes du DFA minimal complet (modulos).</td><td><span class="tag p">piège</span></td></tr>
+<tr><td>Vrai/faux langages et regex</td><td>Pref/Suff/Fact, étoile, complément, identités rationnelles, L1*=L2*.</td><td><span class="tag c">par cœur</span></td></tr>
+<tr><td>Classes de grammaires</td><td>Type 0/1/2/3 d'une grammaire ou d'un langage, rationnel ou non.</td><td><span class="tag c">par cœur</span></td></tr>
+</table>
+<p>Moins probable (anciens sujets uniquement) : lemme de pompage, Turing, P/NP, algorithmes de Thompson et d'élimination des ε détaillés. Les laisser pour la fin.</p>
+
+<h2>2. Méthodes pas à pas</h2>
+
+<h3>Lexer Flex : donner la sortie</h3>
+<div class="meth">
+<ol>
+<li>Écris les règles dans l'ordre avec leur sortie.</li>
+<li>Position 0. Pour chaque règle, calcule la longueur du plus long préfixe qu'elle reconnaît. Prends la règle de longueur maximale ; en cas d'égalité, la première écrite.</li>
+<li>Note le lexème, la règle, la sortie (une action sans sortie, comme <code>continue</code>, n'écrit rien). Avance de la longueur du lexème.</li>
+<li>Si une action utilise un compteur ou un booléen (<code>c++</code>, un drapeau qui alterne), mets à jour la variable à chaque lexème concerné, seulement quand la règle est effectivement appliquée.</li>
+</ol></div>
+<div class="trap">Pièges : une règle courte écrite avant n'empêche pas une règle plus longue de gagner. Un lexème « trop court » pour une règle à répétition fixe (<code>[a-z]{3}</code> sur « ab+ ») ne la déclenche pas. Les caractères non reconnus par les autres règles tombent sur <code>.</code>.</div>
+
+<h3>Table LL(1) et dérivation gauche</h3>
+<div class="meth">
+<ol>
+<li>Null : initialise avec les règles X→ε, puis propage (X→w où tous les symboles de w sont nuls) jusqu'à stabilité.</li>
+<li>First(X) : pour chaque règle X→s1 s2 …, ajoute First(s1) ; si s1 nul, ajoute aussi First(s2), etc. Itère jusqu'à stabilité.</li>
+<li>Follow : pour chaque occurrence d'un non-terminal Y dans X→α Y β, ajoute First(β) à Follow(Y), et Follow(X) si β est nul (ou vide).</li>
+<li>Table : règle X→w en case (X,a) pour a ∈ First(w), plus a ∈ Follow(X) si w nul.</li>
+<li>Dérivation gauche : pars de Z, remplace toujours le non-terminal le plus à gauche en lisant la case (non-terminal, lettre courante). Note la suite des numéros de règle utilisés.</li>
+</ol></div>
+<div class="trap">Pièges : mettre dans Follow des lettres de First du <em>début</em> au lieu de First du <em>reste</em> ; oublier d'hériter de Follow(X) quand le reste est nul ; compter les cases non vides sans avoir mis les règles nulles dans tous les Follow(X). Pour compter les cases, remplis la table entière sur papier.</div>
+
+<h3>Automate LR(0) : compter et repérer les conflits</h3>
+<div class="meth">
+<ol>
+<li>État initial : fermeture de Z→•S$ (ajoute les règles •γ de chaque non-terminal qui suit le point, récursivement). Le nombre de règles pointées de l'état initial est la taille de cette fermeture.</li>
+<li>Successeurs : un par symbole qui suit un point dans l'état. Autant d'états suivants (distincts) que de symboles différents.</li>
+<li>Répète sur les nouveaux états ; deux états sont identiques s'ils ont les mêmes règles pointées.</li>
+<li>Conflit shift/reduce : état avec A→α• et B→β•cγ (c terminal). Reduce/reduce : deux règles terminées.</li>
+<li>SLR(1) : le conflit disparaît si c ∉ Follow(A). LR(1) : on regarde le lookahead propre à A→α• dans cet état, souvent plus petit que Follow(A).</li>
+</ol></div>
+<div class="trap">Pièges : Follow(A) contient des lettres venant d'autres contextes, d'où des conflits SLR qui n'existent pas en LR(1). Une grammaire avec une règle ε n'est jamais LR(0).</div>
+
+<h3>Bison : priorités</h3>
+<div class="meth">
+<ol>
+<li>Numérote les niveaux de haut en bas : plus bas dans le fichier = plus prioritaire.</li>
+<li>Évalue de gauche à droite avec une pile. À chaque opérateur : si l'opérateur du sommet est plus prioritaire, réduis ; moins prioritaire, décale ; même niveau : %left réduit, %right décale, %nonassoc erreur.</li>
+<li>Applique la vraie action (différence <code>$1-$3</code>, division protégée, etc.), pas une opération « habituelle ».</li>
+</ol></div>
+<div class="trap">Pièges : déclarations dans l'ordre inverse de ce qu'on croit ; deux opérateurs sur la même ligne %left ont le même niveau ; une division par zéro avec <code>YYERROR</code> donne une erreur, pas 0.</div>
+
+<h3>Automate produit : états et arêtes</h3>
+<div class="meth">
+<ol>
+<li>Une condition « #lettre multiple de m » = compteur modulo m.</li>
+<li>Lettres différentes : m × n états. Même lettre : ppcm(m,n).</li>
+<li>Arêtes = états × nombre de lettres de l'alphabet (DFA complet). Un seul état initial, un seul état final (celui où tous les compteurs valent 0).</li>
+</ol></div>
+<div class="trap">Piège : les lettres hors conditions (par exemple c) ajoutent des boucles, pas des états, mais comptent dans les arêtes.</div>
+
+<h3>Vrai/faux : langages et expressions rationnelles</h3>
+<div class="meth">
+<ol>
+<li>Cherche un contre-exemple minuscule (L = {a}, L' = {ε,a}, un mot de 1 ou 2 lettres).</li>
+<li>Pour une identité, teste sur ε, a, b, ab.</li>
+<li>Rationnel ou non : demande-toi s'il faut compter sans borne ou comparer deux compteurs dépendants.</li>
+</ol></div>
+<div class="trap">Pièges : L<sup>k</sup> ≠ {uᵏ} ; ε ∈ L* toujours ; ε ∉ L implique ε ∉ L⁺ ; ∅e ≡ ∅ et ∅+e ≡ e.</div>
+
+<h2>3. Hiérarchie : à connaître par cœur</h2>
+<table>
+<tr><th>Type</th><th>Règles</th><th>Reconnaissance</th></tr>
+<tr><td>3, rationnel</td><td>A→aB, A→a (linéaire à droite)</td><td>automate fini</td></tr>
+<tr><td>2, hors-contexte</td><td>A→w</td><td>automate à pile</td></tr>
+<tr><td>1, contextuel</td><td>|partie gauche| ≤ |partie droite| (monotone)</td><td>machine de Turing à ruban borné</td></tr>
+<tr><td>0, général</td><td>toute règle</td><td>machine de Turing</td></tr>
+</table>
+<p>Classes d'analyse : LR(0) ⊂ SLR(1) ⊂ LALR(1) ⊂ LR(1) ; toute grammaire LL(1) est LR(1) ; un langage reconnu par automate à pile déterministe a une grammaire LR(1).</p>
+
+<h2>4. Pièges transversaux</h2>
+<ul>
+<li>Lis la question deux fois : « combien d'états » et « combien d'arêtes » ne donnent pas le même nombre.</li>
+<li>Les points sont souvent par question : saute ce qui prend plus de 6 minutes et reviens-y.</li>
+<li>Réponse sous forme d'ensemble : liste sans doublon, sans ε dans un Follow.</li>
+<li>Une faute de recopie dans une suite de numéros de règle invalide tout : relis la dérivation gauche avec le mot.</li>
+</ul>
+</body>
+</html>

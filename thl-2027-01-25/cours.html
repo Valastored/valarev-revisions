@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>THL - Cours interactif</title>
+<style>
+:root{--fg:#1b1f24;--ac:#2456c9;--mut:#5b6573;--ok:#12803c;--ko:#b3261e;--card:#f3f5fa;--bd:#d5dae3}
+*{box-sizing:border-box}
+body{font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;max-width:860px;margin:0 auto;padding:12px;color:var(--fg);background:#fff}
+a{color:var(--ac)}
+h1{font-size:1.5rem;margin:.4em 0}
+h2{font-size:1.2rem;margin:0 0 .4em;color:var(--ac)}
+.top{font-size:.9rem;margin-bottom:6px}
+.step{border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin:18px 0}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin:8px 0;overflow-x:auto}
+.box h3{margin:0 0 6px;font-size:.95rem}
+code,.m{font-family:ui-monospace,Consolas,monospace;background:#eef1f7;padding:0 4px;border-radius:3px}
+input[type=text],input[type=number],select{font:inherit;padding:4px 6px;border:1px solid var(--bd);border-radius:6px;max-width:100%}
+button{font:inherit;padding:5px 10px;margin:3px 3px 3px 0;border:1px solid var(--ac);background:#fff;color:var(--ac);border-radius:6px;cursor:pointer}
+button:hover{background:#e8efff}
+button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+button.ko{background:var(--ko);color:#fff;border-color:var(--ko)}
+.why{display:none;margin-top:6px;padding:6px 8px;border-left:4px solid var(--ok);background:#eef8f1}
+.qcm{border-top:1px dashed var(--bd);margin-top:10px;padding-top:6px}
+table{border-collapse:collapse}
+td,th{border:1px solid var(--bd);padding:3px 8px;text-align:center}
+.mut{color:var(--mut);font-size:.9rem}
+.key{border-left:4px solid var(--ko);padding-left:8px;margin:8px 0}
+svg{max-width:100%;height:auto}
+.hl{fill:#ffe9a8!important}
+@media print{.top,button{display:none}.why{display:block}.step{break-inside:avoid}a{color:#000}}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">Sommaire</a> | <a href="fiche.html">Fiche</a> | <a href="examen-blanc.html">Examen blanc</a> | <a href="express.html">Express</a></div>
+<h1>Cours interactif THL : 7 notions rentables</h1>
+<p class="mut">Chaque étape : l'essentiel, un schéma à manipuler, un mini-QCM avec correction. Les notions sont classées d'après ce qui revient dans les annales récentes.</p>
+
+<!-- ============ 1 ============ -->
+<section class="step" id="s1">
+<h2>1. Mots et langages : opérations</h2>
+<p>Un langage est un ensemble de mots. Pour un mot <code>w</code> : Pref(w) = débuts, Suff(w) = fins, Fact(w) = morceaux contigus. Tous contiennent ε (le mot vide) et w lui-même. Pour un langage on prend l'union sur tous ses mots.</p>
+<p>Le complément de L est l'ensemble des mots de Σ* qui ne sont pas dans L, donc L ∩ complément(L) = ∅. La concaténation L·L' colle un mot de L et un mot de L'. L<sup>k</sup> = L·L·…·L (k fois, mots différents possibles) : ce n'est <b>pas</b> {u<sup>k</sup>}. L* = L<sup>0</sup> ∪ L<sup>1</sup> ∪ … contient toujours ε, et ∅* = {ε}.</p>
+<div class="key">Rentable : les vrai/faux du type « L1* = L2* implique L1 = L2 ? » sont faux (contre-exemple {a} et {ε,a}).</div>
+<div class="box"><h3>Schéma : calcule Pref, Suff, Fact</h3>
+Mot : <input type="text" id="w1" value="abca" size="10" oninput="s1()">
+<div id="o1" class="mut"></div></div>
+<div class="qcm" data-a="1"><p><b>Q1.</b> Fact({ab}) vaut :</p>
+<button>{a, b, ab}</button><button>{ε, a, b, ab}</button><button>{ε, a, b, ab, ba}</button>
+<div class="why">Les facteurs sont les morceaux contigus : ε, a, b, ab. ba n'apparaît pas dans ab, et ε est toujours facteur.</div></div>
+<div class="qcm" data-a="1"><p><b>Q2.</b> Pour tout langage L, ε appartient à L* ?</p>
+<button>Seulement si ε ∈ L</button><button>Oui, toujours</button><button>Jamais</button>
+<div class="why">L* contient L<sup>0</sup> = {ε} par définition (zéro répétition).</div></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="step" id="s2">
+<h2>2. Expressions rationnelles, identités et lexer Flex</h2>
+<p>Identités à connaître : (e+f)* ≡ (e*f)*e* ≡ (e*f*)* ; (ef)*e ≡ e(fe)* ; εe ≡ e ; ∅e ≡ ∅ ; e+∅ ≡ e. Pièges classiques : (e+f)(g+h) se développe en eg+eh+fg+fh (pas eg+fh) ; ∅+e vaut e, pas ∅.</p>
+<p>Flex lit l'entrée de gauche à droite et, à chaque position, applique la règle qui reconnaît le <b>plus long</b> préfixe ; à longueur égale, la <b>première règle écrite</b> gagne. Le point <code>.</code> prend n'importe quel caractère sauf le retour à la ligne. Le texte reconnu est <code>yytext</code>.</p>
+<div class="key">Rentable : la question « qu'affiche ce lexer sur telle entrée ? » vaut plusieurs points à chaque examen. Découpe d'abord l'entrée en lexèmes, puis traduis.</div>
+<div class="box"><h3>Schéma : mini-lexer (règles : 1 <code>if</code>→IF, 2 <code>[a-z]{2}</code>→D, 3 <code>[a-z]</code>→c, 4 <code>[0-9]+</code>→#, 5 <code>.</code>→_)</h3>
+Entrée : <input type="text" id="w2" value="ifx if12" size="14" oninput="s2()">
+<button onclick="sw2=!sw2;s2()">Inverser les règles 1 et 2</button>
+<div id="o2"></div></div>
+<div class="qcm" data-a="0"><p><b>Q1.</b> Règles dans l'ordre : <code>ab</code>→X, puis <code>[a-z]</code>→L. Entrée <code>abc</code> : sortie ?</p>
+<button>XL</button><button>LLL</button><button>XXL</button>
+<div class="why">Sur « ab », la règle ab reconnaît 2 caractères contre 1 pour [a-z] : plus long match, donc X. Puis « c » donne L.</div></div>
+<div class="qcm" data-a="2"><p><b>Q2.</b> Quelle équivalence est fausse ?</p>
+<button>(ef)*e ≡ e(fe)*</button><button>(e+f)* ≡ (e*f)*e*</button><button>∅e ≡ e</button>
+<div class="why">∅e ≡ ∅ : concaténer avec le langage vide donne le langage vide. Les deux autres sont de vraies identités.</div></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="step" id="s3">
+<h2>3. Automates finis : DFA, NFA, comptage d'états</h2>
+<p>Un DFA lit un mot en suivant une seule transition par lettre ; « complet » signifie qu'il y a une transition par lettre et par état. Un NFA peut avoir plusieurs choix (et des ε-transitions) ; on le déterminise par sous-ensembles : au plus 2<sup>n</sup> états pour n états de départ. Les langages reconnus par DFA, par NFA et décrits par expressions rationnelles sont les mêmes (les rationnels). Le complément d'un DFA complet s'obtient en échangeant états finaux et non finaux.</p>
+<p>Question typique : « combien d'états/arêtes pour le DFA minimal complet de « #a multiple de m et #b multiple de n » ? ». Deux compteurs indépendants : m×n états. Si les deux conditions portent sur la même lettre, il suffit d'un compteur modulo ppcm(m,n). Arêtes = états × taille de l'alphabet, 1 état initial, 1 état final.</p>
+<div class="key">Piège : mêmes modulos sur la même lettre, 3 et 5 donnent 15 (ppcm), mais 4 et 6 donnent 12, pas 24.</div>
+<div class="box"><h3>Schéma : calculateur d'automate produit</h3>
+m = <input type="number" id="m3" value="3" min="1" max="12" style="width:4em" oninput="s3()">
+n = <input type="number" id="n3" value="5" min="1" max="12" style="width:4em" oninput="s3()">
+alphabet à <input type="number" id="k3" value="3" min="1" max="5" style="width:4em" oninput="s3()"> lettres
+<select id="t3" onchange="s3()"><option value="same">même lettre a</option><option value="diff">lettres a et b différentes</option></select>
+<div id="o3"></div><div id="g3"></div></div>
+<div class="qcm" data-a="2"><p><b>Q1.</b> DFA minimal complet sur {a,b} pour « #a multiple de 4 et #b multiple de 6 » : nombre d'états ?</p>
+<button>10</button><button>12</button><button>24</button>
+<div class="why">Lettres différentes : les compteurs sont indépendants, 4×6 = 24 (12 serait le ppcm, valable seulement si les deux conditions portaient sur la même lettre).</div></div>
+<div class="qcm" data-a="1"><p><b>Q2.</b> Déterminiser un NFA à n états donne au plus :</p>
+<button>n² états</button><button>2<sup>n</sup> états</button><button>n! états</button>
+<div class="why">Chaque état du DFA est un sous-ensemble d'états du NFA : 2<sup>n</sup> sous-ensembles possibles.</div></div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="step" id="s4">
+<h2>4. Hiérarchie de Chomsky et langages non rationnels</h2>
+<p>Quatre classes emboîtées : type 3 (rationnel, automates finis, grammaires linéaires à droite) ⊂ type 2 (hors-contexte, automates à pile, règles A→w) ⊂ type 1 (contextuel, règles qui ne raccourcissent jamais le mot) ⊂ type 0 (machines de Turing). Un langage fini est rationnel.</p>
+<p>Pour montrer qu'un langage n'est pas rationnel : il faut un compteur non borné (comme {aⁿbⁿ}, où l'on doit se souvenir de n). Un DFA a une mémoire finie. En revanche {aⁿbᵐ} ne demande aucun comptage : c'est a*b*. Les palindromes sont hors-contexte mais pas reconnus par un automate à pile déterministe.</p>
+<div class="key">Rentable : classer une grammaire. Regarde la forme des règles : A→aB ou A→a (type 3), un seul non-terminal à gauche (type 2), partie gauche plus longue que 1 mais jamais de raccourcissement (type 1).</div>
+<div class="box"><h3>Schéma : clique un langage pour le situer</h3>
+<button onclick="s4(0)">{aⁿbᵐ}</button><button onclick="s4(1)">{aⁿbⁿ}</button><button onclick="s4(2)">{aⁿbⁿcⁿ}</button><button onclick="s4(3)">S→aS | b</button><button onclick="s4(4)">S→Sa | b</button><button onclick="s4(5)">règle AB→BA</button><button onclick="s4(6)">palindromes</button>
+<svg viewBox="0 0 400 190" width="400" role="img" aria-label="classes emboîtées">
+<rect id="c0" x="2" y="2" width="396" height="186" rx="14" fill="#f3f5fa" stroke="#888"/><text x="12" y="20" font-size="13">type 0 : récursivement énumérable (Turing)</text>
+<rect id="c1" x="22" y="30" width="356" height="150" rx="12" fill="#e7ecf7" stroke="#888"/><text x="32" y="48" font-size="13">type 1 : contextuel (monotone)</text>
+<rect id="c2" x="42" y="58" width="316" height="112" rx="10" fill="#dbe3f3" stroke="#888"/><text x="52" y="76" font-size="13">type 2 : hors-contexte (pile)</text>
+<rect id="c3" x="62" y="86" width="276" height="74" rx="8" fill="#cdd8ee" stroke="#888"/><text x="72" y="104" font-size="13">type 3 : rationnel (DFA/NFA, regex)</text>
+</svg>
+<div id="o4"></div></div>
+<div class="qcm" data-a="0"><p><b>Q1.</b> {aⁿbⁿ | n ≥ 0} est :</p>
+<button>hors-contexte, non rationnel</button><button>rationnel</button><button>non hors-contexte</button>
+<div class="why">La grammaire S→aSb | ε l'engendre (type 2), mais un DFA ne peut pas compter n sans borne.</div></div>
+<div class="qcm" data-a="2"><p><b>Q2.</b> Un langage hors-contexte est reconnu par :</p>
+<button>un automate fini</button><button>une machine de Turing sans mémoire</button><button>un automate à pile (non déterministe)</button>
+<div class="why">Hors-contexte = automate à pile ; la version déterministe ne suffit pas pour tous (palindromes).</div></div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="step" id="s5">
+<h2>5. Grammaires, ambiguïté et analyse LL(1)</h2>
+<p>Une grammaire est ambiguë si un mot a deux arbres (ou deux dérivations gauches). Cause fréquente : E→E+E | E*E | n (priorité et associativité non fixées) ; on la corrige en créant un niveau par priorité. Une règle récursive à gauche (E→E+T) interdit LL(1) : il faut la transformer (E→TE', E'→+TE' | ε). Deux règles qui commencent pareil se factorisent.</p>
+<p>Méthode LL(1), dans l'ordre : (1) <b>Null</b> : non-terminaux qui peuvent donner ε ; (2) <b>First</b> : premières lettres possibles (on traverse les symboles nuls) ; (3) <b>Follow</b> : lettres pouvant suivre un non-terminal (si ce qui suit est nul, on hérite de Follow du père) ; (4) <b>table</b> : pour la règle X→w, mettre la règle en (X,a) pour tout a ∈ First(w), plus tout a ∈ Follow(X) si w est nul. Deux règles dans une même case = conflit = pas LL(1).</p>
+<div class="key">Piège : Follow ne contient jamais ε, et le $ de fin arrive via la règle Z→S$. Ne confonds pas First(S) et Follow(S).</div>
+<div class="box"><h3>Schéma : grammaire 0 Z→S$ ; 1 S→TU ; 2 U→+S ; 3 U→ε ; 4 T→n ; 5 T→(S)</h3>
+<button onclick="s5('null')">Null</button><button onclick="s5('first')">First</button><button onclick="s5('follow')">Follow</button><button onclick="s5('table')">Table LL(1)</button>
+<div id="o5"></div></div>
+<div class="qcm" data-a="1"><p><b>Q1.</b> Dans cette grammaire, Follow(T) vaut :</p>
+<button>{n, (}</button><button>{+, $, )}</button><button>{+, ε}</button>
+<div class="why">T est suivi de U (règle 1) : First(U) = {+}, et comme U est nul, on ajoute Follow(S) = {$, )}.</div></div>
+<div class="qcm" data-a="2"><p><b>Q2.</b> E→E+T | T est :</p>
+<button>LL(1)</button><button>ambiguë</button><button>récursive à gauche, donc pas LL(1)</button>
+<div class="why">E commence par E : First(E+T) et First(T) se recouvrent, la table aurait deux règles dans la même case.</div></div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="step" id="s6">
+<h2>6. Analyse ascendante : LR(0), SLR(1), LR(1)</h2>
+<p>On lit l'entrée de gauche à droite avec une pile d'états et on choisit : <b>shift</b> (empiler la lettre), <b>reduce</b> (remplacer le corps d'une règle par sa tête, puis goto). Un état est un ensemble de règles pointées X→α•β. <b>Fermeture</b> : si le point précède un non-terminal Y, on ajoute toutes les règles Y→•γ. <b>Successeur</b> par un symbole x : on avance le point derrière x, puis on ferme.</p>
+<p>LR(0) : on réduit dès qu'on est en fin de règle, sans regarder la suite. Conflit shift/reduce : un état contient A→α• et B→β•cγ. Conflit reduce/reduce : deux règles terminées. SLR(1) : on ne réduit X→w qu'en lisant une lettre de Follow(X). LR(1) : chaque règle porte son propre lookahead, calculé (First(w2), ou hérité du lookahead de la règle parente si w2 est nul), donc plus précis. Ordre de puissance : LR(0) ⊂ SLR(1) ⊂ LALR(1) ⊂ LR(1).</p>
+<div class="key">Rentable : compter les états/règles pointées/successeurs de l'état initial, repérer les règles en conflit, dire pourquoi SLR échoue et LR(1) non (Follow trop large).</div>
+<div class="box"><h3>Schéma 1 : fermeture LR(0) (grammaire 0 Z→S$ ; 1 S→L=R ; 2 S→R ; 3 L→*R ; 4 L→id ; 5 R→L)</h3>
+Noyau : <select id="k6" onchange="s6()"><option value="0">Z → •S$</option><option value="1">L → *•R</option><option value="2">S → L•=R et R → L•</option></select>
+<div id="o6"></div></div>
+<div class="box"><h3>Schéma 2 : SLR contre LR(1) sur l'état {S→L•=R, R→L•}</h3>
+<button onclick="m6='slr';s6b()">Mode SLR(1)</button><button onclick="m6='lr1';s6b()">Mode LR(1)</button>
+<div id="o6b"></div></div>
+<div class="qcm" data-a="0"><p><b>Q1.</b> Un état contient A→d• et S→d•c. Quel conflit en LR(0) ?</p>
+<button>shift/reduce</button><button>reduce/reduce</button><button>aucun</button>
+<div class="why">A→d• demande de réduire, S→d•c demande de lire c : décalage ou réduction, donc shift/reduce.</div></div>
+<div class="qcm" data-a="0"><p><b>Q2.</b> Une grammaire LR(0) est-elle toujours SLR(1) ?</p>
+<button>Oui</button><button>Non</button><button>Seulement sans ε</button>
+<div class="why">Les classes sont emboîtées : sans conflit avec aucun lookahead, restreindre la réduction à Follow(X) ne peut pas en créer.</div></div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="step" id="s7">
+<h2>7. Bison : priorités et associativité</h2>
+<p>Dans une grammaire ambiguë comme <code>E: E "-" E | E "*" E | n</code>, Bison résout les conflits shift/reduce avec les déclarations. Les lignes <code>%left</code>, <code>%right</code>, <code>%nonassoc</code> sont lues de haut en bas : <b>plus une ligne est basse, plus la priorité est forte</b>. Même niveau : <code>%left</code> = on réduit d'abord (associatif à gauche), <code>%right</code> = on décale (à droite), <code>%nonassoc</code> = erreur. Sans déclaration, un conflit shift/reduce se résout par shift. Dans les actions : <code>$$</code> est la valeur du résultat, <code>$1 $2 $3</code> celles des symboles du corps.</p>
+<div class="key">Méthode : à chaque opérateur lu, compare avec l'opérateur du sommet de pile : plus fort au sommet, on réduit ; plus faible, on décale ; égal, on regarde l'associativité.</div>
+<div class="box"><h3>Schéma : évaluateur à priorités</h3>
+Déclarations (haut vers bas) :
+<select id="d7" onchange="s7()">
+<option value="A">%left "-" puis %left "*"</option>
+<option value="B">%right "-" puis %left "*"</option>
+<option value="C">%left "*" puis %left "-"</option>
+<option value="D">%nonassoc "-" puis %left "*"</option>
+</select>
+Expression : <input type="text" id="e7" value="8-2*3" size="12" oninput="s7()">
+<div id="o7"></div></div>
+<div class="qcm" data-a="1"><p><b>Q1.</b> <code>%left '+'</code> puis <code>%left '*'</code>. Que vaut 1+2*3 ?</p>
+<button>9</button><button>7</button><button>erreur</button>
+<div class="why">'*' est déclaré plus bas donc plus prioritaire : 1+(2*3) = 7.</div></div>
+<div class="qcm" data-a="2"><p><b>Q2.</b> Avec <code>%nonassoc '&lt;'</code>, que donne 1&lt;2&lt;3 ?</p>
+<button>vrai</button><button>(1&lt;2)&lt;3</button><button>une erreur de syntaxe</button>
+<div class="why">nonassoc interdit l'enchaînement au même niveau : Bison signale une erreur.</div></div>
+</section>
+
+<script>
+// --- QCM générique
+document.querySelectorAll('.qcm').forEach(q=>{
+  const a=+q.dataset.a, bs=q.querySelectorAll('button');
+  bs.forEach((b,i)=>b.onclick=()=>{
+    bs.forEach(x=>x.classList.remove('ok','ko'));
+    b.classList.add(i===a?'ok':'ko');
+    if(i!==a)bs[a].classList.add('ok');
+    q.querySelector('.why').style.display='block';
+  });
+});
+const $=id=>document.getElementById(id);
+// --- 1
+function s1(){
+  const w=$('w1').value, S=x=>{x=[...new Set(x)];return '{'+x.map(t=>t===''?'ε':t).join(', ')+'}'};
+  const P=[],F=[],Q=[];
+  for(let i=0;i<=w.length;i++){P.push(w.slice(0,i));Q.push(w.slice(i));for(let j=i;j<=w.length;j++)F.push(w.slice(i,j));}
+  $('o1').innerHTML='Pref = '+S(P)+'<br>Suff = '+S(Q)+'<br>Fact = '+S(F);
+}
+// --- 2
+let sw2=false;
+function s2(){
+  let R=[[/if/y,'IF'],[/[a-z]{2}/y,'D'],[/[a-z]/y,'c'],[/[0-9]+/y,'#'],[/[^\n]/y,'_']];
+  const names=['if','[a-z]{2}','[a-z]','[0-9]+','.'];
+  let idx=[0,1,2,3,4]; if(sw2)idx=[1,0,2,3,4];
+  const s=$('w2').value; let p=0,out='',rows='';
+  while(p<s.length){
+    let best=-1,bl=0;
+    idx.forEach(i=>{const r=R[i][0];r.lastIndex=p;const m=r.exec(s);if(m&&m[0].length>bl){bl=m[0].length;best=i;}});
+    if(best<0){p++;continue;}
+    rows+='<tr><td>'+s.slice(p,p+bl).replace(/ /g,'␣')+'</td><td>'+names[best]+'</td><td>'+R[best][1]+'</td></tr>';
+    out+=R[best][1]; p+=bl;
+  }
+  $('o2').innerHTML='<table><tr><th>lexème</th><th>règle</th><th>sortie</th></tr>'+rows+'</table>Sortie : <b>'+out+'</b>'+(sw2?' <span class="mut">(règles 1 et 2 inversées : à égalité, « if » devient D)</span>':'');
+}
+// --- 3
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function s3(){
+  const m=Math.max(1,+$('m3').value||1),n=Math.max(1,+$('n3').value||1),k=Math.max(1,+$('k3').value||1),same=$('t3').value==='same';
+  const st=same?m*n/gcd(m,n):m*n;
+  $('o3').innerHTML='États : <b>'+st+'</b> ; arêtes : <b>'+st*k+'</b> ; 1 initial, 1 final.'+(same?' (compteur unique modulo ppcm('+m+','+n+') = '+st+')':' (grille '+m+' × '+n+')');
+  let h='';
+  if(same&&st<=30){
+    const R=70,c=90,pts=[];h='<svg viewBox="0 0 180 180" width="200"><circle cx="90" cy="90" r="70" fill="none" stroke="#bbb"/>';
+    for(let i=0;i<st;i++){const t=2*Math.PI*i/st-Math.PI/2,x=c+R*Math.cos(t),y=c+R*Math.sin(t);h+='<circle cx="'+x+'" cy="'+y+'" r="'+(i===0?8:6)+'" fill="'+(i===0?'#2456c9':'#cdd8ee')+'" stroke="#2456c9"/>';}
+    h+='<text x="90" y="94" text-anchor="middle" font-size="11">#a mod '+st+'</text></svg>';
+  }else if(!same&&m*n<=144){
+    h='<table>';for(let i=0;i<m;i++){h+='<tr>';for(let j=0;j<n;j++)h+='<td style="'+(i===0&&j===0?'background:#cdd8ee;font-weight:bold':'')+'">'+i+','+j+'</td>';h+='</tr>';}h+='</table><div class="mut">ligne = #a mod '+m+', colonne = #b mod '+n+' ; état (0,0) initial et final</div>';
+  }
+  $('g3').innerHTML=h;
+}
+// --- 4
+const D4=[
+ ['type 3','a*b* : une expression rationnelle suffit, aucun comptage.',3],
+ ['type 2, pas rationnel','S→aSb | ε. Il faut compter n : mémoire non bornée.',2],
+ ['type 1, pas hors-contexte','Trois compteurs synchronisés : un automate à pile ne suffit pas, une grammaire monotone oui.',1],
+ ['type 3','Linéaire à droite (non-terminal à la fin) : langage a*b.',3],
+ ['type 3 (langage)','Linéaire à gauche : engendre b a*, un langage rationnel. Attention : la grammaire n\'est pas « linéaire à droite » stricto sensu, mais le langage est rationnel.',3],
+ ['type 1','Partie gauche de longueur 2 mais la longueur ne décroît pas : monotone, donc contextuel. Pas de type 2 car la gauche n\'est pas un seul non-terminal.',1],
+ ['type 2, pas DPDA','Hors-contexte (S→aSa | bSb | a | b | ε) mais il faut deviner le milieu : pile non déterministe nécessaire.',2]];
+function s4(i){
+  [0,1,2,3].forEach(k=>$('c'+k).classList.remove('hl'));
+  $('c'+D4[i][2]).classList.add('hl');
+  $('o4').innerHTML='<b>'+D4[i][0]+'</b> : '+D4[i][1];
+}
+// --- 5
+const G5=[['Z',['S','$']],['S',['T','U']],['U',['+','S']],['U',[]],['T',['n']],['T',['(','S',')']]];
+function ll(){
+  const NT=[...new Set(G5.map(r=>r[0]))],isN=x=>NT.includes(x);
+  const nul={},fi={},fo={};NT.forEach(x=>{nul[x]=false;fi[x]=new Set();fo[x]=new Set();});
+  const nulW=w=>w.every(s=>isN(s)&&nul[s]);
+  const firstW=w=>{const r=new Set();for(const s of w){if(isN(s)){fi[s].forEach(t=>r.add(t));if(!nul[s])break;}else{r.add(s);break;}}return r;};
+  let ch=true;
+  while(ch){ch=false;
+    G5.forEach(([x,w])=>{
+      if(!nul[x]&&nulW(w)){nul[x]=true;ch=true;}
+      firstW(w).forEach(t=>{if(!fi[x].has(t)){fi[x].add(t);ch=true;}});
+      w.forEach((s,i)=>{if(!isN(s))return;const rest=w.slice(i+1);
+        firstW(rest).forEach(t=>{if(!fo[s].has(t)){fo[s].add(t);ch=true;}});
+        if(nulW(rest))fo[x].forEach(t=>{if(!fo[s].has(t)){fo[s].add(t);ch=true;}});});
+    });}
+  const tab={};
+  G5.forEach(([x,w],n)=>{const L=new Set(firstW(w));if(nulW(w))fo[x].forEach(t=>L.add(t));L.forEach(t=>{(tab[x+'|'+t]=tab[x+'|'+t]||[]).push(n);});});
+  return {NT,nul,fi,fo,tab};
+}
+function s5(w){
+  const g=ll(),set=s=>'{'+[...s].join(', ')+'}';let h='';
+  if(w==='null')h='Null = {'+g.NT.filter(x=>g.nul[x]).join(', ')+'}<br><span class="mut">U→ε est nul. S→TU ne l\'est pas car T ne l\'est pas.</span>';
+  if(w==='first')h=g.NT.map(x=>'First('+x+') = '+set(g.fi[x])).join('<br>')+'<br><span class="mut">First(S) = First(T) car T n\'est pas nul : on s\'arrête au premier symbole non nul.</span>';
+  if(w==='follow')h=g.NT.map(x=>'Follow('+x+') = '+set(g.fo[x])).join('<br>')+'<br><span class="mut">Follow(T) : First(U) = {+}, U nul donc on ajoute Follow(S).</span>';
+  if(w==='table'){const T=['n','(',')','+','$'];h='<table><tr><th></th>'+T.map(t=>'<th>'+t+'</th>').join('')+'</tr>';
+    g.NT.forEach(x=>{h+='<tr><th>'+x+'</th>'+T.map(t=>{const c=g.tab[x+'|'+t];return '<td'+(c&&c.length>1?' style="background:#fdd"':'')+'>'+(c?c.join('/'):'')+'</td>';}).join('')+'</tr>';});
+    h+='</table><span class="mut">Cases vides = erreur de syntaxe. Aucune case avec deux règles : la grammaire est LL(1).</span>';}
+  $('o5').innerHTML=h;
+}
+// --- 6
+const G6=[['Z',['S','$']],['S',['L','=','R']],['S',['R']],['L',['*','R']],['L',['id']],['R',['L']]];
+const pr=(r,d)=>{const [x,w]=G6[r];return x+' → '+w.slice(0,d).join(' ')+' • '+w.slice(d).join(' ');};
+function s6(){
+  const K=[[[0,0]],[[3,1]],[[1,1],[5,1]]][+$('k6').value];
+  const it=K.map(x=>x.slice()),seen=new Set(it.map(x=>x.join()));let log='Noyau : '+K.map(x=>pr(...x)).join(' ; ')+'<br>';
+  for(let i=0;i<it.length;i++){
+    const [r,d]=it[i],w=G6[r][1];if(d<w.length&&G6.some(g=>g[0]===w[d])){
+      const added=[];G6.forEach(([x],n)=>{if(x===w[d]&&!seen.has(n+',0')){seen.add(n+',0');it.push([n,0]);added.push(pr(n,0));}});
+      if(added.length)log+='Point devant '+w[d]+' : ajoute '+added.join(' ; ')+'<br>';
+    }
+  }
+  $('o6').innerHTML=log+'<b>État complet ('+it.length+' règles pointées)</b> : '+it.map(x=>pr(...x)).join(' ; ');
+}
+let m6='slr';
+function s6b(){
+  $('o6b').innerHTML=m6==='slr'
+   ?'Follow(R) = {$, =} (car R apparaît en fin de L→*R et Follow(L) contient =). Dans l\'état, réduire R→L• est autorisé sur « = » et S→L•=R décale aussi sur « = » : <b style="color:var(--ko)">conflit shift/reduce, pas SLR(1)</b>.'
+   :'Le lookahead de R→L• dans ce contexte est seulement {$} (on vient du début de S→R, jamais d\'un « = » après R). Sur « = » : shift ; sur $ : reduce. <b style="color:var(--ok)">Aucun conflit, grammaire LR(1)</b>.';
+}
+// --- 7
+function s7(){
+  const L={A:{'-':[1,'L'],'*':[2,'L']},B:{'-':[1,'R'],'*':[2,'L']},C:{'*':[1,'L'],'-':[2,'L']},D:{'-':[1,'N'],'*':[2,'L']}}[$('d7').value];
+  const s=$('e7').value.replace(/\s/g,''),tk=s.match(/\d+|[-*]/g)||[];
+  const vs=[],os=[];let log='',err=false;
+  const red=()=>{const o=os.pop(),b=vs.pop(),a=vs.pop();const v=o==='-'?a-b:a*b;vs.push(v);log+='reduce '+a+o+b+' = '+v+'<br>';};
+  for(const t of tk){
+    if(/\d/.test(t)){vs.push(+t);log+='shift '+t+'<br>';continue;}
+    while(os.length&&!err){
+      const top=os[os.length-1],pt=L[top][0],pn=L[t][0];
+      if(pt>pn||(pt===pn&&L[t][1]==='L'))red();
+      else if(pt===pn&&L[t][1]==='N'){err=true;log+='<b style="color:var(--ko)">nonassoc : erreur de syntaxe</b><br>';}
+      else break;
+    }
+    if(err)break;os.push(t);log+='shift '+t+'<br>';
+  }
+  if(!err){while(os.length)red();}
+  $('o7').innerHTML='<div class="mut">'+log+'</div>Résultat : <b>'+(err?'erreur':vs[0])+'</b>';
+}
+s1();s2();s3();s4(1);s5('null');s6();s6b();s7();
+</script>
+</body>
+</html>

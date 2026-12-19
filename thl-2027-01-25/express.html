@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>THL - Express jour J</title>
+<style>
+:root{--fg:#1b1f24;--ac:#2456c9;--ko:#b3261e;--card:#f3f5fa;--bd:#d5dae3}
+*{box-sizing:border-box}
+body{font:17px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;max-width:640px;margin:0 auto;padding:12px;color:var(--fg);background:#fff}
+a{color:var(--ac)}
+h1{font-size:1.4rem;margin:.4em 0}
+h2{font-size:1.1rem;margin:1.2em 0 .3em;color:var(--ac)}
+.top{font-size:.9rem}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;margin:8px 0}
+.t{border-left:4px solid var(--ko);padding-left:8px;margin:6px 0}
+code{font-family:ui-monospace,Consolas,monospace;background:#eef1f7;padding:0 4px;border-radius:3px}
+ul{padding-left:1.2em;margin:.3em 0}
+@media print{.top{display:none}a{color:#000}}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">Sommaire</a></div>
+<h1>THL : express jour J</h1>
+<p>Lundi 25 janvier, 13:30 à 14:30, 20 points. Commence par ce que tu maîtrises, ne reste pas bloqué sur une question.</p>
+
+<h2>Flex</h2>
+<div class="c">Plus long match d'abord, puis première règle écrite. <code>.</code> prend le reste. Une action sans sortie n'écrit rien. Compteur : incrémente seulement quand la règle est appliquée.</div>
+
+<h2>LL(1)</h2>
+<div class="c">Null, puis First, puis Follow, puis table.<br>
+First(XY…) : First(X), plus First(Y) si X nul.<br>
+Follow(Y) pour X→αYβ : First(β), plus Follow(X) si β nul.<br>
+Case (X,a) : règle X→w si a ∈ First(w), ou si w nul et a ∈ Follow(X).<br>
+Dérivation gauche : toujours le non-terminal le plus à gauche, lis la table.</div>
+<div class="t">Récursion gauche ou préfixe commun : pas LL(1). Deux règles dans une case : pas LL(1).</div>
+
+<h2>LR</h2>
+<div class="c">Fermeture : point devant un non-terminal Y, ajoute Y→•γ. Un successeur par symbole après un point.<br>
+Shift/reduce : A→α• avec B→β•cγ. Reduce/reduce : deux règles finies.<br>
+SLR(1) : réduire sur Follow(A). LR(1) : lookahead propre à la règle, plus fin.<br>
+LR(0) ⊂ SLR(1) ⊂ LALR(1) ⊂ LR(1). Une règle ε exclut LR(0).</div>
+
+<h2>Bison</h2>
+<div class="c">Plus bas dans le fichier = plus prioritaire. Même niveau : %left réduit, %right décale, %nonassoc erreur. Sans déclaration : shift. <code>$$</code> résultat, <code>$1 $2 $3</code> symboles du corps.</div>
+
+<h2>Automates et langages</h2>
+<div class="c">DFA produit : lettres différentes m×n états, même lettre ppcm(m,n). Arêtes = états × lettres.<br>
+NFA vers DFA : au plus 2<sup>n</sup>. Complément : échanger finaux et non finaux (DFA complet).<br>
+{aⁿbⁿ} : hors-contexte, pas rationnel. {aⁿbᵐ} : rationnel. Palindromes : hors-contexte, pas DPDA.<br>
+Types : 3 rationnel, 2 hors-contexte, 1 contextuel (monotone), 0 général.</div>
+
+<h2>Identités et vrai/faux</h2>
+<div class="c">(e+f)* ≡ (e*f)*e* ≡ (e*f*)* ; (ef)*e ≡ e(fe)* ; εe ≡ e ; ∅e ≡ ∅ ; e+∅ ≡ e.<br>
+ε ∈ L* toujours ; ∅* = {ε} ; L<sup>k</sup> ≠ {uᵏ}.<br>
+L1* = L2* n'implique pas L1 = L2.</div>
+<div class="t">Teste toute affirmation sur L = {a} et L' = {ε, a} avant de répondre.</div>
+
+<h2>Réflexes</h2>
+<ul>
+<li>Dérivation : relis-la avec le mot d'entrée.</li>
+<li>États ou arêtes ? Relis la question.</li>
+<li>Remplis la table entière avant de compter les cases.</li>
+</ul>
+</body>
+</html>
