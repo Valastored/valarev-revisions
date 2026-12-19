@@ -6,30 +6,32 @@
 <meta name="robots" content="noindex">
 <title>THL - Examen blanc</title>
 <style>
-:root{--fg:#1b1f24;--ac:#2456c9;--mut:#5b6573;--ok:#12803c;--ko:#b3261e;--card:#f3f5fa;--bd:#d5dae3}
+:root{--fg:#e6e8ec;--ac:#7aa2ff;--mut:#9aa3b2;--ok:#3fb96b;--ko:#ff6b5e;--card:#181c24;--bd:#2c3340}
 *{box-sizing:border-box}
-body{font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;max-width:860px;margin:0 auto;padding:12px;color:var(--fg);background:#fff}
+body{font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;max-width:860px;margin:0 auto;padding:12px;color:var(--fg);background:#12151b}
 a{color:var(--ac)}
 h1{font-size:1.5rem;margin:.4em 0}
 h2{font-size:1.15rem;margin:1.4em 0 .4em;border-bottom:2px solid var(--bd);padding-bottom:3px}
 .top{font-size:.9rem;margin-bottom:6px}
-#bar{position:sticky;top:0;background:#fff;border-bottom:2px solid var(--ac);padding:6px 0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#bar{position:sticky;top:0;background:#12151b;border-bottom:2px solid var(--ac);padding:6px 0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #clock{font:700 1.5rem ui-monospace,Consolas,monospace}
 #clock.low{color:var(--ko)}
-button{font:inherit;padding:6px 12px;border:1px solid var(--ac);background:#fff;color:var(--ac);border-radius:6px;cursor:pointer}
-button.pri{background:var(--ac);color:#fff}
+button{font:inherit;padding:6px 12px;border:1px solid var(--ac);background:#12151b;color:var(--ac);border-radius:6px;cursor:pointer}
+button.pri{background:var(--ac);color:#0f1115}
 input[type=text]{font:inherit;padding:4px 6px;border:1px solid var(--bd);border-radius:6px;width:11em;max-width:100%}
 input.w{width:4.5em}
 .q{margin:8px 0;padding:6px 10px;background:var(--card);border-radius:8px}
 .mut{color:var(--mut);font-size:.9rem}
-code{font-family:ui-monospace,Consolas,monospace;background:#eef1f7;padding:0 4px;border-radius:3px}
+code{font-family:ui-monospace,Consolas,monospace;background:#232936;padding:0 4px;border-radius:3px}
 table{border-collapse:collapse}
 td,th{border:1px solid var(--bd);padding:4px 8px;text-align:center}
 #corr{display:none}
-.good{background:#e6f5ea!important}.bad{background:#fbe5e3!important}
+.good{background:#13261b!important}.bad{background:#2e1715!important}
 .ans{border-left:4px solid var(--ok);padding-left:8px;margin:8px 0}
 #score{font-size:1.2rem;font-weight:700}
 @media print{.top,#bar button{display:none}#corr{display:block}a{color:#000}}
+:root{color-scheme:dark}svg text:not([fill]){fill:#e6e8ec}
+@media print{body{background:#fff;color:#000}}
 </style>
 </head>
 <body>
