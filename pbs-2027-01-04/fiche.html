@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PBS1 (statistiques) : fiche ciblée</title>
+<style>
+:root{color-scheme:dark;--bg:#12151b;--card:#181c24;--bd:#2c3340;--tx:#e6e8ec;--mu:#9aa3b2;--ac:#7aa2ff;--ok:#3fb96b;--ko:#ff6b5e;--btn:#0f1115}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:880px;margin:0 auto;padding:14px 14px 60px}
+a{color:var(--ac)}
+h1{font-size:1.5rem;margin:.4em 0}
+h2{font-size:1.2rem;margin:1.4em 0 .5em;color:var(--ac)}
+h3{font-size:1rem;margin:1em 0 .3em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:10px 0}
+.mu{color:var(--mu)}
+.formula{background:#12151b;border:1px solid var(--bd);border-radius:8px;padding:6px 12px;margin:6px 0;font-family:"Cambria Math",Cambria,Georgia,serif;overflow-x:auto}
+.warn{border-left:4px solid var(--ko);padding:4px 12px;margin:8px 0;background:#1d1719;border-radius:0 8px 8px 0}
+.key{border-left:4px solid var(--ac);padding:4px 12px;margin:8px 0;background:#161b25;border-radius:0 8px 8px 0}
+.ok{color:var(--ok)}.ko{color:var(--ko)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#1d2330}
+.wrap{overflow-x:auto}
+ol,ul{padding-left:1.3em}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media print{
+:root{color-scheme:light;--bg:#fff;--card:#fff;--bd:#999;--tx:#000;--mu:#333;--ac:#0b3d91;--ok:#0a6b2c;--ko:#a01010}
+body{background:#fff;color:#000}
+.formula,.warn,.key,th{background:#fff!important}
+.card{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="index.html">← Sommaire</a><span class="mu">Fiche ciblée</span></div>
+<h1>Fiche ciblée : ce qui tombe, méthodes, pièges</h1>
+<p class="mu">Format : QCM de 30 min (4 premiers CM et TP) puis étude de document d'1 h (erreurs à relever et justifier, hors intervalles de confiance). Pas de document, pas de calculatrice : les calculs sont simples, vise l'argumentation.</p>
+
+<div class="warn"><b>À propos des annales.</b> Le dépôt d'annales contient pour cette matière un QCM de probabilités (lois continues, vecteurs aléatoires, convergences). Ce n'est pas le programme de cette épreuve de statistiques : ne perds pas de temps dessus. Les vrais modèles sont les deux études d'entraînement de Moodle, qui annoncent 8 erreurs par étude : 2 faciles, 3 moyennes, 3 difficiles.</div>
+
+<h2>1. Ce qui tombe, classé par rentabilité</h2>
+<div class="wrap"><table>
+<tr><th>Notion</th><th>Où</th><th>Type</th><th>Rentabilité</th></tr>
+<tr><td>p-value, seuil, « non significatif ≠ pas d'effet »</td><td>Étude + QCM</td><td>Piège</td><td>★★★★★</td></tr>
+<tr><td>Apparié ou indépendant ? (Welch, t apparié)</td><td>Étude</td><td>Méthode</td><td>★★★★★</td></tr>
+<tr><td>Conditions d'un test (χ² ≥ 5, Student petit n, Shapiro)</td><td>Étude</td><td>Piège</td><td>★★★★☆</td></tr>
+<tr><td>Résumés descriptifs : moyenne vs médiane, IQR, variable qualitative codée</td><td>Étude + QCM</td><td>Méthode</td><td>★★★★★</td></tr>
+<tr><td>Tests multiples / sous-groupes / unilatéral après coup</td><td>Étude</td><td>Piège</td><td>★★★★☆</td></tr>
+<tr><td>Test du signe et ex æquo ; Kruskal-Wallis global</td><td>Étude</td><td>Méthode</td><td>★★★☆☆</td></tr>
+<tr><td>Biais, variance, EQM, S² (÷(n−1))</td><td>QCM</td><td>Par cœur</td><td>★★★★☆</td></tr>
+<tr><td>Échantillon i.i.d., modèle, statistique vs estimateur</td><td>QCM</td><td>Par cœur</td><td>★★★☆☆</td></tr>
+<tr><td>Maximum de vraisemblance (Bernoulli, Poisson, exponentielle)</td><td>QCM</td><td>Méthode</td><td>★★★☆☆</td></tr>
+<tr><td>Lecture d'histogramme, boîte à moustaches, nuage de points</td><td>QCM + étude</td><td>Par cœur</td><td>★★★☆☆</td></tr>
+</table></div>
+
+<h2>2. À savoir par cœur</h2>
+<div class="card">
+<div class="formula">Échantillon : X₁,…,Xₙ i.i.d. de même loi que X (variables aléatoires avant, nombres xᵢ après)</div>
+<div class="formula">Moyenne X̄ = (1/n)ΣXᵢ · Var(X̄) = σ²/n · S² = (1/(n−1))Σ(Xᵢ−X̄)² sans biais</div>
+<div class="formula">biais = E[θ̂] − θ · EQM = biais² + variance</div>
+<div class="formula">IQR = Q₃ − Q₁ · atypique si hors [Q₁ − 1,5·IQR ; Q₃ + 1,5·IQR]</div>
+<div class="formula">EMV : Bernoulli p̂ = x̄ · Poisson λ̂ = x̄ (E = Var = λ) · Exp λ̂ = 1/x̄</div>
+<div class="formula">z : Z = (X̄ − μ₀)/(S/√n) · t apparié : T = D̄/(S_D/√n) ~ tₙ₋₁ · Welch : T = (X̄ − Ȳ)/√(S²ₓ/nₓ + S²ᵧ/nᵧ)</div>
+<div class="formula">χ² : Eᵢⱼ = (total ligne × total colonne)/n · χ² = Σ(O − E)²/E · ddl (r−1)(c−1) · exiger Eᵢⱼ ≥ 5</div>
+<div class="formula">Tests multiples : P(≥ 1 faux rejet) = 1 − (1−α)ᵐ · Bonferroni : α/m</div>
+<ul>
+<li>Erreur de 1ʳᵉ espèce = rejeter H₀ à tort (probabilité α) ; 2ᵉ espèce = ne pas rejeter H₀ à tort (β) ; puissance = 1 − β.</li>
+<li>Paramétrique (t, ANOVA, Pearson) : modèle de loi, plus puissant mais sensible aux aberrantes. Non paramétrique (signe, Wilcoxon, Mann-Whitney, Kruskal-Wallis, Spearman) : rangs ou signes, robuste.</li>
+<li>Tableau d'équivalences : 1 échantillon : t / signe ; apparié : t apparié / Wilcoxon signé ; 2 groupes : Welch / Mann-Whitney ; ≥ 3 groupes : ANOVA / Kruskal-Wallis ; liens : Pearson / Spearman ; qualitatif : χ² / Fisher.</li>
+</ul>
+</div>
+
+<h2>3. Méthodes types, pas à pas</h2>
+<div class="card">
+<h3>A. Dérouler un test complet (réponse rédigée type)</h3>
+<ol>
+<li>Dire la variable, la structure (1 groupe, apparié, indépendants, ≥ 3 groupes).</li>
+<li>Poser H₀, H₁ (sens fixé a priori), α.</li>
+<li>Vérifier les conditions (effectifs, normalité, attendus ≥ 5).</li>
+<li>Calculer la statistique, donner sa loi sous H₀, la p-value ou la comparaison au quantile.</li>
+<li>Conclure en une phrase mesurée : « on rejette H₀ au seuil 5 % » ou « on ne met pas en évidence de différence ».</li>
+</ol>
+</div>
+<div class="card">
+<h3>B. Test du signe (avec ex æquo)</h3>
+<ol>
+<li>Retirer les observations égales à la valeur de référence (différences nulles).</li>
+<li>n = nombre restant ; N⁺ = nombre de valeurs au-dessus.</li>
+<li>Sous H₀ : N⁺ ~ Bin(n, ½). p bilatérale = 2·P(N ≥ max(N⁺, n − N⁺)).</li>
+</ol>
+<p class="mu">Exemple type : 9 baisses, 1 hausse, 5 inchangés → n = 10, P(N ≥ 9) = 11/1024 ≈ 0,011, p ≈ 0,02.</p>
+</div>
+<div class="card">
+<h3>C. Vérifier la condition du χ² (effectifs attendus)</h3>
+<p>Calculer chaque Eᵢⱼ = ligne × colonne / n. Exemple : 9 événements sur 120 personnes, 60 par groupe : E = 9 × 60 / 120 = 4,5 &lt; 5, donc χ² non fiable, utiliser Fisher.</p>
+</div>
+<div class="card">
+<h3>D. Welch à la main (ordre de grandeur sans calculatrice)</h3>
+<p>t = (écart des moyennes) / √(s₁²/n₁ + s₂²/n₂). Exemple : moyennes 12,0 et 11,0, écarts-types 3,4 et 3,2, n = 60 : dénominateur ≈ √(0,193 + 0,171) ≈ 0,60, t ≈ 1,66 &lt; 1,96, donc non significatif à 5 % (bilatéral).</p>
+</div>
+<div class="card">
+<h3>E. Seuil de Student à petit n</h3>
+<p>Avec n petit, comparer à t(n−1), pas à 1,96. Par exemple n = 15 : le seuil bilatéral à 5 % est environ 2,14 ; une statistique de 2,07 ne rejette pas H₀.</p>
+</div>
+<div class="card">
+<h3>F. Tests multiples</h3>
+<p>8 tests à 5 % : P(≥ 1 faux rejet) = 1 − 0,95⁸ ≈ 0,34. Bonferroni : seuil 0,05/8 ≈ 0,006 par test. Un seul p « petit » parmi plusieurs sous-groupes n'est qu'une piste à confirmer.</p>
+</div>
+<div class="card">
+<h3>G. Estimateur : biais, EQM, MLE en 4 lignes</h3>
+<p>Biais : calculer E[θ̂]. EQM = biais² + variance. EMV : L(θ) = ∏f(xᵢ;θ), prendre ln, dériver, annuler. Exemple Bernoulli : ln L = k ln p + (n−k) ln(1−p), dérivée k/p − (n−k)/(1−p) = 0, d'où p̂ = k/n.</p>
+</div>
+
+<h2>4. Checklist « traque aux erreurs » (étude de document)</h2>
+<p class="mu">Relis l'étude paragraphe par paragraphe avec cette grille. Pour chaque erreur : cite le passage, dis pourquoi c'est faux, donne l'analyse correcte.</p>
+<div class="wrap"><table>
+<tr><th>Si tu lis…</th><th>Pense à…</th></tr>
+<tr><td>« p = 0,06 / 0,07, donc significatif »</td><td>p ≤ α obligatoire</td></tr>
+<tr><td>« moins de x % de chances que H₀ soit vraie »</td><td>p-value ≠ P(H₀)</td></tr>
+<tr><td>« p = 0,3, donc aucun effet »</td><td>Non-rejet ≠ preuve, puissance faible</td></tr>
+<tr><td>moyenne d'un code 1 à 4, d'un salaire, d'un temps très étalé</td><td>Qualitative : effectifs. Asymétrique : médiane et quartiles</td></tr>
+<tr><td>« test unilatéral finalement retenu »</td><td>Sens fixé avant les données ; sinon risque réel doublé</td></tr>
+<tr><td>mêmes sujets, mais test à deux groupes (ou l'inverse)</td><td>Apparié sur différences / indépendants Welch</td></tr>
+<tr><td>petits effectifs et χ² ou z à 1,96</td><td>Eᵢⱼ ≥ 5 ; quantile de Student</td></tr>
+<tr><td>Shapiro-Wilk non significatif, « donc normal »</td><td>On ne prouve pas H₀ ; QQ-plot, TCL si n grand</td></tr>
+<tr><td>nombreux sous-groupes ou critères</td><td>Tests multiples, Bonferroni</td></tr>
+<tr><td>Kruskal-Wallis / ANOVA « tous les groupes diffèrent »</td><td>Test global, post-hoc corrigé</td></tr>
+<tr><td>test du signe « 12 » alors que certains n'ont pas changé</td><td>Retirer les ex æquo</td></tr>
+<tr><td>modèle de Poisson avec variance ≫ moyenne</td><td>E = Var = λ, vérifier l'adéquation</td></tr>
+<tr><td>recommandation générale à partir d'un résultat non significatif ou corrélationnel</td><td>Corrélation ≠ causalité, taille d'effet, incertitude</td></tr>
+</table></div>
+
+<h2>5. Pièges classiques du QCM (CM 1 à 4)</h2>
+<ul>
+<li>Var(X̄) = σ²/n, donc l'écart-type vaut σ/√n : pour le diviser par 2, il faut 4 fois plus de données.</li>
+<li>Estimateur « sans biais » ne veut pas dire « meilleur » : on compare l'EQM.</li>
+<li>Une statistique n'est pas forcément un estimateur ; un estimateur est toujours une statistique.</li>
+<li>Un histogramme dépend de la largeur des classes ; effectif ou proportion changent l'axe, pas la forme.</li>
+<li>Les variables Yⱼ d'un même individu ne sont pas forcément indépendantes entre elles ; ce sont les individus Xᵢ qui sont i.i.d.</li>
+<li>Rejet de H₀ : on ne « prouve » rien, on constate que les données sont peu compatibles avec H₀.</li>
+</ul>
+<p class="mu">Suite : <a href="examen-blanc.html">examen blanc chronométré</a> · <a href="express.html">fiche express</a> · <a href="index.html">Sommaire</a></p>
+</main>
+</body>
+</html>

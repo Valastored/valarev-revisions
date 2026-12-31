@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PBS1 (statistiques) : cours interactif</title>
+<style>
+:root{color-scheme:dark;--bg:#12151b;--card:#181c24;--bd:#2c3340;--tx:#e6e8ec;--mu:#9aa3b2;--ac:#7aa2ff;--ok:#3fb96b;--ko:#ff6b5e;--btn:#0f1115}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:14px 14px 60px}
+a{color:var(--ac)}
+h1{font-size:1.5rem;margin:.4em 0}
+h2{font-size:1.25rem;margin:.2em 0 .6em;color:var(--ac)}
+h3{font-size:1.02rem;margin:1em 0 .4em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:12px 0}
+.mu{color:var(--mu)}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+button,.btn{background:var(--ac);color:var(--btn);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:#2c3340;color:var(--tx)}
+button:disabled{opacity:.45;cursor:default}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.nav button{padding:6px 11px}
+.nav button.on{background:var(--ac);color:var(--btn)}
+.nav button.off{background:#2c3340;color:var(--tx)}
+.step{display:none}
+.step.on{display:block}
+.formula{background:#12151b;border:1px solid var(--bd);border-radius:8px;padding:8px 12px;margin:8px 0;font-family:"Cambria Math",Cambria,Georgia,serif;font-size:1.05rem;overflow-x:auto}
+.key{border-left:4px solid var(--ac);padding:4px 12px;margin:10px 0;background:#161b25;border-radius:0 8px 8px 0}
+.warn{border-left:4px solid var(--ko);padding:4px 12px;margin:10px 0;background:#1d1719;border-radius:0 8px 8px 0}
+svg{width:100%;height:auto;display:block;background:#12151b;border:1px solid var(--bd);border-radius:8px}
+svg text{fill:var(--tx);font-size:12px}
+svg .mu{fill:var(--mu)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0}
+.ctl label{color:var(--mu);font-size:.92rem}
+input[type=range]{accent-color:#7aa2ff;width:200px;max-width:100%}
+select{background:#12151b;color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:5px}
+.out{font-variant-numeric:tabular-nums;margin:6px 0}
+.q{margin:12px 0;padding-top:8px;border-top:1px dashed var(--bd)}
+.q label{display:block;padding:4px 6px;border-radius:6px;cursor:pointer}
+.q label.ok{background:rgba(63,185,107,.18);outline:1px solid var(--ok)}
+.q label.ko{background:rgba(255,107,94,.18);outline:1px solid var(--ko)}
+.fb{margin:6px 0 0;padding:6px 10px;border-radius:6px}
+.fb.ok{color:var(--ok)}.fb.ko{color:var(--ko)}
+.fb span{color:var(--tx)}
+details{border:1px solid var(--bd);border-radius:8px;padding:6px 10px;margin:6px 0;background:#12151b}
+summary{cursor:pointer;font-weight:600}
+.res{border:1px solid var(--ac);border-radius:10px;padding:10px 12px;margin-top:10px;background:#161b25}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.78rem;background:#2c3340;color:var(--mu)}
+@media print{
+:root{color-scheme:light;--bg:#fff;--card:#fff;--bd:#999;--tx:#000;--mu:#333;--ac:#0b3d91;--ok:#0a6b2c;--ko:#a01010;--btn:#fff}
+body{background:#fff;color:#000}
+svg,.formula,.key,.warn,details,.res{background:#fff!important}
+.nav,.ctl,button{display:none!important}
+.step{display:block!important;page-break-inside:avoid}
+.card{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="index.html">← Sommaire</a><span class="mu">Cours interactif · 6 notions · environ 1 h 30</span></div>
+<h1>Cours interactif : statistiques (PBS1)</h1>
+<p class="mu">Six notions, choisies parce qu'elles servent à la fois pour le QCM de 30 min (4 premiers CM et TP) et pour l'étude de document d'1 h (repérer des erreurs). Fais une étape, réponds au mini-QCM, passe à la suivante.</p>
+<div class="nav" id="nav"></div>
+
+<!-- ÉTAPE 1 -->
+<section class="step" data-t="1. Cadre et description">
+<div class="card">
+<h2>1. Le cadre d'une étude et la description des données</h2>
+<p>Un jeu de données est un tableau n × p : n individus (lignes), p variables (colonnes). Un <b>échantillon statistique</b> de X est une famille de variables aléatoires <b>i.i.d.</b> (X₁,…,Xₙ), de même loi que X. Avant la mesure, Xᵢ est aléatoire ; après, xᵢ est un nombre fixé.</p>
+<p>Un <b>modèle statistique</b> choisit une famille de lois indexée par un paramètre θ inconnu (par exemple Bernoulli(θ) pour un sondage à 2 candidats). Une <b>statistique</b> est n'importe quelle fonction de l'échantillon ; un <b>estimateur</b> est une statistique qui sert à approcher une quantité. Tout estimateur est une statistique, pas l'inverse.</p>
+<div class="key">Variable <b>qualitative</b> (même codée 1, 2, 3) : pas de moyenne, on donne les effectifs ou pourcentages. Variable <b>asymétrique</b> : médiane et quartiles plutôt que moyenne.</div>
+<h3>Schéma interactif : moyenne, médiane et valeurs atypiques</h3>
+<p class="mu">Données de base : 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, plus une valeur que tu fais grandir.</p>
+<div class="ctl"><label>Valeur ajoutée : <b id="v1">7</b></label><input type="range" id="s1" min="7" max="60" value="7"></div>
+<svg id="svg1" viewBox="0 0 620 190" role="img" aria-label="Boîte à moustaches"></svg>
+<div class="out" id="out1"></div>
+<div class="formula">IQR = Q₃ − Q₁ &nbsp;·&nbsp; atypique si x &lt; Q₁ − 1,5·IQR ou x &gt; Q₃ + 1,5·IQR</div>
+<p class="mu">Ce qu'il faut voir : la moyenne se fait tirer par la valeur extrême, la médiane et les quartiles à peine. Dès que la valeur sort de la barrière, elle devient un point isolé sur la boîte à moustaches.</p>
+<div id="q1"></div>
+</div>
+</section>
+
+<!-- ÉTAPE 2 -->
+<section class="step" data-t="2. Qualité d'un estimateur">
+<div class="card">
+<h2>2. Qualité d'un estimateur : biais, variance, EQM</h2>
+<div class="formula">biais(θ̂) = E[θ̂] − θ &nbsp;·&nbsp; EQM(θ̂) = E[(θ̂ − θ)²] = biais² + Var(θ̂)</div>
+<div class="formula">X̄ = (1/n)ΣXᵢ : sans biais pour μ, Var(X̄) = σ²/n<br>
+S² = (1/(n−1))Σ(Xᵢ−X̄)² : sans biais pour σ² &nbsp;·&nbsp; Vₙ = (1/n)Σ(Xᵢ−X̄)² : E[Vₙ] = ((n−1)/n)·σ², donc biaisé (par défaut)</div>
+<div class="key">Un bon estimateur a un petit EQM, et il est <b>consistant</b> : il se rapproche de θ quand n grandit. Un estimateur peut être légèrement biaisé et pourtant meilleur en EQM.</div>
+<h3>Schéma interactif : simuler 300 échantillons</h3>
+<p class="mu">Loi normale de moyenne 10 et de variance vraie σ² = 4. Pour chaque échantillon de taille n, on calcule X̄, S² et Vₙ.</p>
+<div class="ctl"><label>Taille n : <b id="v2">5</b></label><input type="range" id="s2" min="2" max="60" value="5"><button id="b2">Retirer 300 échantillons</button></div>
+<svg id="svg2" viewBox="0 0 620 190" role="img" aria-label="Histogramme des moyennes"></svg>
+<div class="out" id="out2"></div>
+<p class="mu">À petit n, la moyenne de Vₙ reste sous 4 (biais négatif) alors que celle de S² colle à 4. L'histogramme des X̄ se resserre quand n grandit (variance σ²/n).</p>
+<div id="q2"></div>
+</div>
+</section>
+
+<!-- ÉTAPE 3 -->
+<section class="step" data-t="3. Maximum de vraisemblance">
+<div class="card">
+<h2>3. Maximum de vraisemblance (estimer un paramètre)</h2>
+<p>La <b>vraisemblance</b> L(θ) est la probabilité (ou densité) d'observer exactement l'échantillon, vue comme fonction de θ. On prend θ̂ qui la rend maximale, en pratique en maximisant le logarithme.</p>
+<div class="formula">Méthode : 1) écrire L(θ) = ∏ f(xᵢ ; θ) &nbsp; 2) ln L &nbsp; 3) dériver, annuler &nbsp; 4) vérifier que c'est un maximum</div>
+<div class="formula">Bernoulli(p) : p̂ = x̄ = k/n &nbsp;·&nbsp; Poisson(λ) : λ̂ = x̄ &nbsp;·&nbsp; Exponentielle(λ) : λ̂ = 1/x̄</div>
+<div class="warn">Piège : calculer λ̂ = x̄ ne prouve pas que Poisson convient. Une loi de Poisson a une moyenne <b>égale</b> à sa variance : si la variance est très supérieure à la moyenne, le modèle est faux.</div>
+<h3>Schéma interactif : log-vraisemblance d'un sondage</h3>
+<div class="ctl"><label>n = <b id="v3n">20</b></label><input type="range" id="s3n" min="5" max="100" value="20"><label>k succès = <b id="v3k">7</b></label><input type="range" id="s3k" min="0" max="20" value="7"></div>
+<svg id="svg3" viewBox="0 0 620 220" role="img" aria-label="Log-vraisemblance de Bernoulli"></svg>
+<div class="out" id="out3"></div>
+<p class="mu">Le sommet de la courbe est toujours en k/n. Avec n plus grand, la courbe est plus pointue : on est plus sûr de l'estimation.</p>
+<div id="q3"></div>
+</div>
+</section>
+
+<!-- ÉTAPE 4 -->
+<section class="step" data-t="4. Logique d'un test">
+<div class="card">
+<h2>4. La logique d'un test : H₀, p-value, erreurs</h2>
+<p>On fixe <b>avant</b> de regarder les données : H₀ (pas d'effet), H₁ (et son sens : bilatéral ou unilatéral), le seuil α (souvent 5 %). On calcule une statistique de test dont la loi sous H₀ est connue, puis la <b>p-value</b>.</p>
+<div class="key">p-value = probabilité, <b>si H₀ est vraie</b>, d'obtenir un résultat au moins aussi extrême que celui observé. Ce n'est <b>pas</b> la probabilité que H₀ soit vraie. Règle : p ≤ α, on rejette H₀.</div>
+<div class="formula">Erreur de 1ʳᵉ espèce : rejeter H₀ à tort, de probabilité α &nbsp;·&nbsp; Erreur de 2ᵉ espèce (β) : ne pas rejeter H₀ à tort &nbsp;·&nbsp; Puissance = 1 − β</div>
+<div class="warn">Non-rejet de H₀ : « on ne met pas en évidence d'effet ». Jamais « il n'y a pas d'effet » : on ne prouve pas H₀ (test peu puissant si n petit).</div>
+<h3>Schéma interactif : de la statistique à la décision</h3>
+<p class="mu">Statistique de test Z ≈ N(0,1) sous H₀. Déplace z observé.</p>
+<div class="ctl"><label>z observé : <b id="v4">1.50</b></label><input type="range" id="s4" min="-4" max="4" step="0.05" value="1.5">
+<label><select id="m4"><option value="bi">bilatéral</option><option value="uni">unilatéral (à droite)</option></select></label>
+<label>α : <select id="a4"><option>0.05</option><option>0.01</option><option>0.10</option></select></label></div>
+<svg id="svg4" viewBox="0 0 620 200" role="img" aria-label="Loi normale et p-value"></svg>
+<div class="out" id="out4"></div>
+<p class="mu">Passe de bilatéral à unilatéral : la p-value est divisée par 2. C'est exactement pour cela qu'on interdit de choisir le sens après avoir vu les données.</p>
+<div id="q4"></div>
+</div>
+</section>
+
+<!-- ÉTAPE 5 -->
+<section class="step" data-t="5. Choisir le bon test">
+<div class="card">
+<h2>5. Choisir le bon test et vérifier ses conditions</h2>
+<p>Trois questions : quelle variable ? quelle structure (un groupe, mesures appariées, groupes indépendants) ? les conditions (normalité, effectifs) sont-elles remplies ? Réponds dans l'arbre ci-dessous.</p>
+<div id="tree" class="card"></div>
+<div class="key">Le même élève mesuré deux fois, ou des paires construites <b>avant</b> l'expérience : apparié. Deux groupes différents, même de même taille : indépendants (Welch). Un test global (ANOVA, Kruskal-Wallis) ne dit pas quels groupes diffèrent.</div>
+<div id="q5"></div>
+</div>
+</section>
+
+<!-- ÉTAPE 6 -->
+<section class="step" data-t="6. Repérer les erreurs">
+<div class="card">
+<h2>6. Étude de document : les 8 familles d'erreurs à traquer</h2>
+<p>Dans l'étude, des erreurs « plus ou moins évidentes » sont glissées : il faut les relever <b>et</b> les justifier (dire pourquoi, proposer l'analyse correcte). Les études d'entraînement mélangent 2 faciles, 3 moyennes, 3 difficiles. Ouvre chaque famille :</p>
+<details><summary>1. Seuil mal lu (p = 0,07 « significatif »)</summary><p>Significatif si p ≤ α. Au-dessus du seuil, on ne rejette pas H₀.</p></details>
+<details><summary>2. p-value mal interprétée</summary><p>Ce n'est pas P(H₀ vraie). Et « non significatif » ne veut pas dire « aucun effet » (puissance faible, erreur de 2ᵉ espèce).</p></details>
+<details><summary>3. Mauvais statut des données (apparié / indépendant)</summary><p>Mêmes sujets mesurés deux fois : test apparié sur les différences. Groupes distincts : Welch ou Mann-Whitney. L'ordre alphabétique ne crée pas d'appariement.</p></details>
+<details><summary>4. Mauvais résumé descriptif</summary><p>Moyenne d'une variable qualitative codée ; moyenne d'une variable très asymétrique (préférer médiane et quartiles) ; IQR mal calculé (c'est Q₃ − Q₁) ; valeurs « atypiques » retirées à tort.</p></details>
+<details><summary>5. Conditions du test non vérifiées</summary><p>χ² avec effectif attendu inférieur à 5 (donc Fisher en 2 × 2) ; seuil 1,96 au lieu d'un quantile de Student à petit n ; Shapiro-Wilk non significatif pris pour une preuve de normalité ; modèle de Poisson alors que variance ≫ moyenne.</p></details>
+<details><summary>6. Test du signe et ex æquo</summary><p>On retire les observations égales à la valeur de référence avant de compter. N ~ Bin(n, ½) avec n = nombre de valeurs restantes.</p></details>
+<details><summary>7. Tests multiples et sous-groupes</summary><p>m tests à 5 % : P(au moins un faux rejet) = 1 − 0,95ᵐ. Choisir les comparaisons à l'avance, corriger (Bonferroni : α/m).</p></details>
+<details><summary>8. Choix du test après coup, test global mal lu</summary><p>Passer en unilatéral après avoir vu la p-value bilatérale. Kruskal-Wallis ou ANOVA significatif : au moins un groupe diffère, pas tous deux à deux.</p></details>
+<h3>Schéma interactif : le piège des tests multiples</h3>
+<div class="ctl"><label>Nombre de tests m : <b id="v6">8</b></label><input type="range" id="s6" min="1" max="40" value="8"></div>
+<svg id="svg6" viewBox="0 0 620 190" role="img" aria-label="Probabilité d'au moins un faux rejet"></svg>
+<div class="out" id="out6"></div>
+<div id="q6"></div>
+</div>
+</section>
+
+<div class="nav"><button id="prev" class="sec">← Étape précédente</button><button id="next">Étape suivante →</button></div>
+<p class="mu">Ensuite : <a href="fiche.html">fiche ciblée</a>, puis <a href="examen-blanc.html">examen blanc</a>. <a href="index.html">Sommaire</a></p>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+var NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,txt){var e=document.createElementNS(NS,tag);for(var k in attrs){e.setAttribute(k,attrs[k])}if(txt!==undefined)e.textContent=txt;return e}
+function clear(s){while(s.firstChild)s.removeChild(s.firstChild)}
+var C={ac:'#7aa2ff',ok:'#3fb96b',ko:'#ff6b5e',mu:'#9aa3b2',bd:'#2c3340',tx:'#e6e8ec'};
+
+/* ---------- navigation ---------- */
+var steps=[].slice.call(document.querySelectorAll('.step')),cur=0;
+function show(i){cur=i;steps.forEach(function(s,j){s.classList.toggle('on',j===i)});
+ [].slice.call($('nav').children).forEach(function(b,j){b.className=(j===i?'on':'off')});
+ $('prev').disabled=i===0;$('next').disabled=i===steps.length-1;window.scrollTo(0,0)}
+steps.forEach(function(s,i){var b=document.createElement('button');b.textContent=s.getAttribute('data-t');b.onclick=function(){show(i)};$('nav').appendChild(b)});
+$('prev').onclick=function(){if(cur>0)show(cur-1)};$('next').onclick=function(){if(cur<steps.length-1)show(cur+1)};
+
+/* ---------- mini-QCM ---------- */
+function quiz(id,qs){var box=$(id),h=document.createElement('h3');h.textContent='Mini-QCM';box.appendChild(h);
+ qs.forEach(function(q,qi){var d=document.createElement('div');d.className='q';var p=document.createElement('div');p.innerHTML='<b>Q'+(qi+1)+'.</b> '+q.q;d.appendChild(p);
+  var name=id+'_'+qi;q.o.forEach(function(t,oi){var l=document.createElement('label');l.innerHTML='<input type="radio" name="'+name+'" value="'+oi+'"> '+t;d.appendChild(l)});
+  var b=document.createElement('button');b.textContent='Valider';b.className='sec';var fb=document.createElement('div');
+  b.onclick=function(){var sel=d.querySelector('input:checked');if(!sel){fb.className='fb ko';fb.textContent='Choisis une réponse.';return}
+   var v=+sel.value,labs=d.querySelectorAll('label');labs.forEach(function(l,k){l.className=(k===q.a?'ok':(k===v?'ko':''))});
+   fb.className='fb '+(v===q.a?'ok':'ko');fb.innerHTML=(v===q.a?'Juste. ':'Faux. ')+'<span>'+q.w+'</span>'};
+  d.appendChild(b);d.appendChild(fb);box.appendChild(d)})}
+
+/* ---------- étape 1 ---------- */
+function quant(a,p){var n=a.length,pos=(n-1)*p,lo=Math.floor(pos),hi=Math.ceil(pos);return a[lo]+(a[hi]-a[lo])*(pos-lo)}
+function draw1(){var v=+$('s1').value;$('v1').textContent=v;var d=[2,3,3,4,4,5,5,6,6,7,v].sort(function(a,b){return a-b});
+ var n=d.length,mean=d.reduce(function(a,b){return a+b},0)/n,med=quant(d,.5),q1=quant(d,.25),q3=quant(d,.75),iqr=q3-q1,lo=q1-1.5*iqr,hi=q3+1.5*iqr;
+ var inl=d.filter(function(x){return x>=lo&&x<=hi}),wl=Math.min.apply(null,inl),wh=Math.max.apply(null,inl);
+ var X=function(x){return 30+x*(560/65)},s=$('svg1');clear(s);
+ s.appendChild(el('line',{x1:30,x2:590,y1:150,y2:150,stroke:C.mu}));
+ for(var t=0;t<=60;t+=10){s.appendChild(el('line',{x1:X(t),x2:X(t),y1:150,y2:155,stroke:C.mu}));s.appendChild(el('text',{x:X(t)-6,y:170,class:'mu'},t))}
+ s.appendChild(el('line',{x1:X(wl),x2:X(q1),y1:60,y2:60,stroke:C.tx}));s.appendChild(el('line',{x1:X(q3),x2:X(wh),y1:60,y2:60,stroke:C.tx}));
+ s.appendChild(el('line',{x1:X(wl),x2:X(wl),y1:48,y2:72,stroke:C.tx}));s.appendChild(el('line',{x1:X(wh),x2:X(wh),y1:48,y2:72,stroke:C.tx}));
+ s.appendChild(el('rect',{x:X(q1),y:36,width:Math.max(1,X(q3)-X(q1)),height:48,fill:'#223052',stroke:C.ac}));
+ s.appendChild(el('line',{x1:X(med),x2:X(med),y1:36,y2:84,stroke:C.ok,'stroke-width':3}));
+ var dm=el('path',{d:'M'+X(mean)+' 92 l7 9 l-7 9 l-7 -9 z',fill:C.ko});s.appendChild(dm);
+ d.forEach(function(x,i){var out=(x<lo||x>hi);s.appendChild(el('circle',{cx:X(x),cy:out?60:135,r:out?5:4,fill:out?C.ko:C.ac,opacity:out?1:.8}))});
+ s.appendChild(el('text',{x:34,y:20},'vert : médiane · losange rouge : moyenne · point rouge : valeur atypique'));
+ $('out1').innerHTML='n = '+n+' · moyenne = <b>'+mean.toFixed(2)+'</b> · médiane = <b>'+med.toFixed(2)+'</b> · Q₁ = '+q1.toFixed(2)+' · Q₃ = '+q3.toFixed(2)+' · IQR = '+iqr.toFixed(2)+' · seuil haut = '+hi.toFixed(2)+(v>hi?' → <b style="color:#ff6b5e">'+v+' est atypique</b>':' → aucune valeur atypique')}
+$('s1').oninput=draw1;draw1();
+quiz('q1',[
+ {q:'Une variable (temps d\'utilisation) a un histogramme très étalé à droite, moyenne 10,7 et médiane 6,0. Pour donner la valeur typique tu choisis :',o:['la moyenne','la médiane et les quartiles','l\'écart-type','le maximum'],a:1,w:'La moyenne est tirée par les grandes valeurs. Médiane et quartiles résistent aux valeurs extrêmes.'},
+ {q:'Q₁ = 18 et Q₃ = 27. Une valeur de 41 est-elle atypique ?',o:['Non, le seuil haut est 33','Oui, le seuil haut est 40,5','Non, le seuil haut est 45','On ne peut pas savoir sans la médiane'],a:1,w:'IQR = 27 − 18 = 9 ; Q₃ + 1,5 × 9 = 40,5 ; 41 dépasse. La médiane n\'intervient pas.'},
+ {q:'f(X₁,…,Xₙ) = X₁ − X₂ + X₃ − … est :',o:['un estimateur de E[X]','une statistique, mais pas un estimateur','ni l\'un ni l\'autre','une variable déterministe'],a:1,w:'Toute fonction de l\'échantillon est une statistique, mais elle n\'estime rien de particulier ici. Elle reste aléatoire.'}]);
+
+/* ---------- étape 2 ---------- */
+function gauss(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function sim2(){var n=+$('s2').value,R=300,means=[],sS=0,sV=0;
+ for(var r=0;r<R;r++){var x=[],m=0;for(var i=0;i<n;i++){var y=10+2*gauss();x.push(y);m+=y}m/=n;var ss=0;x.forEach(function(y){ss+=(y-m)*(y-m)});means.push(m);sS+=ss/(n-1);sV+=ss/n}
+ var mm=means.reduce(function(a,b){return a+b},0)/R,vm=means.reduce(function(a,b){return a+(b-mm)*(b-mm)},0)/(R-1);
+ var s=$('svg2');clear(s);var bins=24,lo=6,hi=14,cnt=new Array(bins).fill(0);means.forEach(function(m){var k=Math.floor((m-lo)/(hi-lo)*bins);if(k>=0&&k<bins)cnt[k]++});
+ var mx=Math.max.apply(null,cnt),bw=560/bins;cnt.forEach(function(c,k){var h=c/mx*120;s.appendChild(el('rect',{x:30+k*bw+1,y:150-h,width:bw-2,height:h,fill:C.ac,opacity:.85}))});
+ s.appendChild(el('line',{x1:30,x2:590,y1:150,y2:150,stroke:C.mu}));var X=function(x){return 30+(x-lo)/(hi-lo)*560};
+ s.appendChild(el('line',{x1:X(10),x2:X(10),y1:20,y2:150,stroke:C.ok,'stroke-dasharray':'5 4'}));s.appendChild(el('text',{x:X(10)+4,y:30},'μ = 10'));
+ for(var t=6;t<=14;t+=2)s.appendChild(el('text',{x:X(t)-4,y:168,class:'mu'},t));
+ s.appendChild(el('text',{x:34,y:14},'Histogramme des 300 moyennes X̄'));
+ $('out2').innerHTML='Moyenne des X̄ ≈ <b>'+mm.toFixed(2)+'</b> (vrai μ = 10) · Var des X̄ ≈ '+vm.toFixed(2)+' (théorie σ²/n = '+(4/n).toFixed(2)+')<br>Moyenne de S² (÷(n−1)) ≈ <b>'+(sS/R).toFixed(2)+'</b> · moyenne de Vₙ (÷n) ≈ <b>'+(sV/R).toFixed(2)+'</b> (théorie '+(4*(n-1)/n).toFixed(2)+', vrai σ² = 4)'}
+$('s2').oninput=function(){$('v2').textContent=this.value;sim2()};$('b2').onclick=sim2;sim2();
+quiz('q2',[
+ {q:'n = 10, σ² = 20, Vₙ = (1/n)Σ(Xᵢ − X̄)². Que vaut E[Vₙ] ?',o:['20','18','22','2'],a:1,w:'E[Vₙ] = ((n−1)/n)σ² = 0,9 × 20 = 18. L\'estimateur est biaisé de −2.'},
+ {q:'Un estimateur a un biais de 2 et une variance de 5. Son EQM vaut :',o:['7','9','10','25'],a:1,w:'EQM = biais² + variance = 4 + 5 = 9. Le biais est élevé au carré.'}]);
+
+/* ---------- étape 3 ---------- */
+function draw3(){var n=+$('s3n').value,ks=$('s3k');ks.max=n;var k=Math.min(+ks.value,n);if(+ks.value>n)ks.value=k;$('v3n').textContent=n;$('v3k').textContent=k;
+ var s=$('svg3');clear(s);var pts=[],ymax=-1e9;
+ for(var i=1;i<100;i++){var p=i/100,l=k*Math.log(p)+(n-k)*Math.log(1-p);pts.push([p,l]);if(l>ymax)ymax=l}
+ var X=function(p){return 40+p*540},Y=function(l){var c=Math.max(l,ymax-25);return 180-(c-(ymax-25))/25*150};
+ var d='';pts.forEach(function(q,i){d+=(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)});
+ s.appendChild(el('line',{x1:40,x2:580,y1:180,y2:180,stroke:C.mu}));s.appendChild(el('path',{d:d,fill:'none',stroke:C.ac,'stroke-width':2.5}));
+ var ph=k/n,ph2=Math.min(.99,Math.max(.01,ph));s.appendChild(el('line',{x1:X(ph2),x2:X(ph2),y1:20,y2:180,stroke:C.ok,'stroke-dasharray':'5 4'}));
+ s.appendChild(el('text',{x:Math.min(X(ph2)+5,480),y:30},'p̂ = k/n = '+ph.toFixed(2)));
+ [0,.25,.5,.75,1].forEach(function(t){s.appendChild(el('text',{x:X(t)-8,y:198,class:'mu'},t))});s.appendChild(el('text',{x:44,y:16},'ln L(p) (courbe coupée vers le bas)'));
+ $('out3').innerHTML='Estimateur du maximum de vraisemblance : p̂ = '+k+'/'+n+' = <b>'+ph.toFixed(3)+'</b> (c\'est la moyenne des 0/1)'}
+$('s3n').oninput=draw3;$('s3k').oninput=draw3;draw3();
+quiz('q3',[
+ {q:'Sondage : 7 réponses « oui » sur 20 (modèle de Bernoulli). L\'estimateur du maximum de vraisemblance de p vaut :',o:['0,07','0,35','0,5','0,65'],a:1,w:'p̂ = x̄ = 7/20 = 0,35.'},
+ {q:'Nombre de connexions par jour : moyenne 2,3, variance 9,7. On propose une loi de Poisson avec λ̂ = 2,3. Verdict :',o:['Bon modèle, λ̂ est l\'EMV','Modèle inadapté : moyenne et variance devraient être proches','Il faut prendre λ̂ = 9,7','Poisson ne s\'applique jamais aux comptages'],a:1,w:'Pour une Poisson, E[X] = Var(X) = λ. Variance 4 fois plus grande que la moyenne : le modèle ne colle pas, et le pourcentage de jours à 0 est faussé.'}]);
+
+/* ---------- étape 4 ---------- */
+function erf(x){var s=x<0?-1:1;x=Math.abs(x);var t=1/(1+0.3275911*x),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y}
+function Phi(z){return .5*(1+erf(z/Math.SQRT2))}
+function draw4(){var z=+$('s4').value,bi=$('m4').value==='bi',al=+$('a4').value;$('v4').textContent=z.toFixed(2);
+ var p=bi?2*(1-Phi(Math.abs(z))):1-Phi(z);
+ var s=$('svg4');clear(s);var X=function(x){return 40+(x+4)/8*540},Y=function(y){return 170-y*400};
+ var f=function(x){return Math.exp(-x*x/2)/Math.sqrt(2*Math.PI)};
+ var shade=function(a,b){var d='M'+X(a)+' 170';for(var x=a;x<=b+1e-9;x+=.05)d+='L'+X(x).toFixed(1)+' '+Y(f(x)).toFixed(1);d+='L'+X(b)+' 170Z';s.appendChild(el('path',{d:d,fill:p<=al?C.ko:C.mu,opacity:.5}))};
+ if(bi){shade(Math.abs(z),4);shade(-4,-Math.abs(z))}else shade(z,4);
+ var d='';for(var x=-4;x<=4.001;x+=.05)d+=(x<-3.99?'M':'L')+X(x).toFixed(1)+' '+Y(f(x)).toFixed(1);
+ s.appendChild(el('path',{d:d,fill:'none',stroke:C.ac,'stroke-width':2.5}));s.appendChild(el('line',{x1:40,x2:580,y1:170,y2:170,stroke:C.mu}));
+ s.appendChild(el('line',{x1:X(z),x2:X(z),y1:20,y2:170,stroke:C.ok,'stroke-width':2}));
+ [-4,-2,0,2,4].forEach(function(t){s.appendChild(el('text',{x:X(t)-4,y:190,class:'mu'},t))});
+ s.appendChild(el('text',{x:44,y:16},'zone grisée / rouge : P(résultat au moins aussi extrême | H₀)'));
+ var dec=p<=al?'<b style="color:#ff6b5e">p ≤ α : on rejette H₀</b>':'<b style="color:#3fb96b">p &gt; α : on ne rejette pas H₀</b> (≠ H₀ est vraie)';
+ $('out4').innerHTML='p-value = <b>'+(p<0.0001?'&lt; 0,0001':p.toFixed(4))+'</b> · α = '+al+' → '+dec}
+['s4','m4','a4'].forEach(function(i){$(i).oninput=draw4;$(i).onchange=draw4});draw4();
+quiz('q4',[
+ {q:'p = 0,03 avec α = 5 %. Quelle phrase est correcte ?',o:['H₀ a 3 % de chances d\'être vraie','On rejette H₀ ; si H₀ était vraie, un résultat aussi extrême aurait 3 % de chances','On accepte H₀','Il y a 97 % de chances que H₁ soit vraie'],a:1,w:'La p-value est calculée en supposant H₀ vraie. Elle ne donne pas la probabilité de H₀.'},
+ {q:'p = 0,30 sur 12 observations. Conclusion rédigée correctement :',o:['Il n\'y a aucun effet','L\'effet est nul avec 70 % de certitude','On ne met pas en évidence d\'effet (test peu puissant avec n = 12)','H₀ est démontrée'],a:2,w:'Non-rejet ≠ preuve de H₀. Avec peu de données, la puissance est faible (risque d\'erreur de 2ᵉ espèce).'},
+ {q:'Le seuil α = 5 % représente :',o:['P(H₀ vraie)','P(rejeter H₀ alors que H₀ est vraie)','P(ne pas rejeter H₀ alors qu\'elle est fausse)','la puissance du test'],a:1,w:'α est le risque de 1ʳᵉ espèce. Le risque de 2ᵉ espèce est β, et la puissance vaut 1 − β.'}]);
+
+/* ---------- étape 5 ---------- */
+var tree={q:'Quel type de variable étudies-tu ?',o:[
+ {t:'Quantitative (taille, note, temps)',n:{q:'Quelle est la structure des données ?',o:[
+  {t:'Un échantillon comparé à une valeur de référence',n:{q:'Normalité plausible ou n grand (≥ 30, sans valeur extrême) ?',o:[{t:'Oui',r:'<b>t de Student à un échantillon</b> (z si n grand). H₀ : μ = μ₀. Loi tₙ₋₁ sous H₀.'},{t:'Non (petit n, asymétrie, aberrantes, ordinal)',r:'<b>Test du signe</b> ou <b>Wilcoxon signé</b> (sous symétrie).'}]}},
+  {t:'Deux mesures sur les mêmes sujets (avant/après)',n:{q:'Différences à peu près normales (ou n grand) ?',o:[{t:'Oui',r:'<b>t de Student apparié</b> : on teste la moyenne des différences Dᵢ, T = D̄/(S_D/√n) ~ tₙ₋₁.'},{t:'Non',r:'<b>Wilcoxon signé</b> (différences symétriques) ou <b>test du signe</b>. Pense à retirer les différences nulles.'}]}},
+  {t:'Deux groupes de sujets différents',n:{q:'Normalité plausible ou effectifs grands ?',o:[{t:'Oui',r:'<b>t de Welch</b> (variances non supposées égales). Même effectif ne veut pas dire apparié.'},{t:'Non',r:'<b>Mann-Whitney</b> : compare des distributions (des rangs), pas des moyennes.'}]}},
+  {t:'Trois groupes ou plus',n:{q:'Normalité et variances égales (Levene) ?',o:[{t:'Oui',r:'<b>ANOVA à un facteur</b>. Un rejet ne dit pas quels groupes diffèrent : comparaisons post-hoc corrigées.'},{t:'Non',r:'<b>Kruskal-Wallis</b>. Même remarque : test global, puis comparaisons deux à deux corrigées (Bonferroni).'}]}},
+  {t:'Lien entre deux variables quantitatives',n:{q:'Lien plutôt linéaire, sans point très influent ?',o:[{t:'Oui',r:'<b>Corrélation de Pearson</b> (T = r√((n−2)/(1−r²)) ~ tₙ₋₂). Regarde d\'abord le nuage de points. Corrélation n\'est pas causalité.'},{t:'Non (monotone, aberrantes, ordinal)',r:'<b>Corrélation de Spearman</b> (Pearson sur les rangs).'}]}}
+ ]}},
+ {t:'Qualitative (catégories)',n:{q:'Que veux-tu faire ?',o:[
+  {t:'Comparer une proportion à p₀',n:{q:'np₀ ≥ 5 et n(1−p₀) ≥ 5 ?',o:[{t:'Oui',r:'<b>z-test d\'une proportion</b> : Z = (p̂ − p₀)/√(p₀(1−p₀)/n).'},{t:'Non',r:'<b>Test binomial exact</b> : K ~ Bin(n, p₀) sous H₀ (le test du signe est le cas p₀ = ½).'}]}},
+  {t:'Lier deux variables qualitatives',n:{q:'Tous les effectifs attendus Eᵢⱼ = (ligne × colonne)/n sont ≥ 5 ?',o:[{t:'Oui',r:'<b>χ² d\'indépendance</b>, (r−1)(c−1) degrés de liberté.'},{t:'Non',r:'<b>Fisher exact</b> (tableau 2 × 2) ou regrouper des modalités si cela a un sens.'}]}}
+ ]}}]};
+var path=[];
+function drawTree(){var box=$('tree'),node=tree;path.forEach(function(i){node=node.o[i].n});box.innerHTML='';
+ var h=document.createElement('div');h.innerHTML='<b>'+(path.length?'Étape '+(path.length+1)+' · ':'Départ · ')+node.q+'</b>';box.appendChild(h);
+ node.o.forEach(function(o,i){var b=document.createElement('button');b.className='sec';b.style.margin='6px 6px 0 0';b.textContent=o.t;b.onclick=function(){if(o.r){var r=document.createElement('div');r.className='res';r.innerHTML='Test conseillé : '+o.r;box.appendChild(r)}else{path.push(i);drawTree()}};box.appendChild(b)});
+ if(path.length){var r=document.createElement('button');r.textContent='Recommencer';r.style.marginTop='10px';r.onclick=function(){path=[];drawTree()};box.appendChild(document.createElement('br'));box.appendChild(r)}}
+drawTree();
+quiz('q5',[
+ {q:'25 étudiants passent un test avant puis après une séance de révision (mêmes personnes). Test adapté (n assez grand, différences à peu près normales) ?',o:['t de Welch','t de Student apparié','χ² d\'indépendance','Mann-Whitney'],a:1,w:'Mêmes sujets mesurés deux fois : on forme Dᵢ = après − avant et on teste μ_D = 0.'},
+ {q:'Tableau 2 × 2 de 40 personnes, 8 « événements » au total, 20 par groupe. Effectif attendu d\'événements par groupe = 4. Test à utiliser :',o:['χ² d\'indépendance','Fisher exact','t de Student','z de proportion'],a:1,w:'Eᵢⱼ = 8 × 20 / 40 = 4 < 5 : l\'approximation du χ² n\'est plus fiable, on passe à Fisher.'}]);
+
+/* ---------- étape 6 ---------- */
+function draw6(){var m=+$('s6').value;$('v6').textContent=m;var s=$('svg6');clear(s);var X=function(i){return 40+(i-1)/39*540},Y=function(p){return 160-p*140};
+ var d='';for(var i=1;i<=40;i++)d+=(i>1?'L':'M')+X(i).toFixed(1)+' '+Y(1-Math.pow(.95,i)).toFixed(1);
+ s.appendChild(el('line',{x1:40,x2:580,y1:160,y2:160,stroke:C.mu}));s.appendChild(el('path',{d:d,fill:'none',stroke:C.ac,'stroke-width':2.5}));
+ var pm=1-Math.pow(.95,m);s.appendChild(el('circle',{cx:X(m),cy:Y(pm),r:6,fill:C.ko}));
+ s.appendChild(el('text',{x:44,y:16},'P(au moins un faux rejet) en fonction du nombre de tests (α = 5 %, H₀ vraie)'));
+ [1,10,20,30,40].forEach(function(t){s.appendChild(el('text',{x:X(t)-6,y:180,class:'mu'},t))});
+ $('out6').innerHTML='m = '+m+' : P(≥ 1 faux rejet) = 1 − 0,95<sup>'+m+'</sup> = <b>'+pm.toFixed(2)+'</b> · seuil de Bonferroni par test : 0,05/'+m+' = <b>'+(0.05/m).toFixed(4)+'</b>'}
+$('s6').oninput=draw6;draw6();
+quiz('q6',[
+ {q:'On teste 20 sous-groupes à 5 % alors que le traitement n\'a aucun effet. P(au moins un résultat « significatif ») ≈ ',o:['5 %','25 %','64 %','95 %'],a:2,w:'1 − 0,95²⁰ ≈ 0,64 (pour des tests indépendants). Un « résultat significatif » isolé est donc attendu par hasard.'},
+ {q:'Test du signe : 9 scores en baisse, 1 en hausse, 5 inchangés. Avec quelle loi sous H₀ ?',o:['Bin(15, ½)','Bin(10, ½)','Bin(9, ½)','Normale'],a:1,w:'On retire les 5 ex æquo avant de compter : il reste n = 10 observations avec signe, N ~ Bin(10, ½).'}]);
+
+show(0);
+</script>
+</body>
+</html>

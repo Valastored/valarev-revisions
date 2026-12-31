@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PBS1 (statistiques) : fiche express jour J</title>
+<style>
+:root{color-scheme:dark;--bg:#12151b;--card:#181c24;--bd:#2c3340;--tx:#e6e8ec;--mu:#9aa3b2;--ac:#7aa2ff;--ok:#3fb96b;--ko:#ff6b5e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:12px 12px 40px}
+a{color:var(--ac)}
+h1{font-size:1.35rem;margin:.3em 0}
+h2{font-size:1.05rem;margin:0 0 .4em;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:10px 0}
+.mu{color:var(--mu)}
+.ok{color:var(--ok)}.ko{color:var(--ko)}
+ul{margin:.3em 0;padding-left:1.2em}
+li{margin:.25em 0}
+.f{font-family:"Cambria Math",Cambria,Georgia,serif}
+.big{border-left:4px solid var(--ko);padding-left:10px}
+@media print{
+:root{color-scheme:light;--bg:#fff;--card:#fff;--bd:#999;--tx:#000;--mu:#333;--ac:#0b3d91;--ok:#0a6b2c;--ko:#a01010}
+body{background:#fff;color:#000}
+.card{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">← Sommaire</a>
+<h1>Fiche express jour J : PBS1 (statistiques)</h1>
+<p class="mu">Lundi 4 janvier, 14 h à 15 h 30. 30 min de QCM puis 1 h d'étude de document. Ni document, ni internet, ni calculatrice.</p>
+
+<div class="card"><h2>Stratégie</h2>
+<ul>
+<li>QCM : 2 min par question maximum, on passe puis on revient.</li>
+<li>Étude : lis tout une fois (10 min), puis traque les 8 erreurs (2 faciles, 3 moyennes, 3 difficiles). Pour chaque erreur : passage, pourquoi c'est faux, bonne analyse.</li>
+<li>Hors programme : intervalles de confiance.</li>
+</ul></div>
+
+<div class="card"><h2>QCM : le par cœur</h2>
+<ul>
+<li>Échantillon = variables i.i.d. de même loi que X (avant la mesure). xᵢ = valeurs fixées (après).</li>
+<li>Estimateur ⊂ statistique. Biais = E[θ̂] − θ. <span class="f">EQM = biais² + variance</span>.</li>
+<li><span class="f">Var(X̄) = σ²/n</span>, écart-type σ/√n : ÷2 demande n × 4.</li>
+<li><span class="f">S² = Σ(Xᵢ−X̄)²/(n−1)</span> sans biais ; avec 1/n : E = (n−1)σ²/n.</li>
+<li>EMV : Bernoulli p̂ = k/n ; Poisson λ̂ = x̄ (E = Var) ; Exponentielle λ̂ = 1/x̄.</li>
+<li>Boîte à moustaches : IQR = Q₃ − Q₁ ; atypique au-delà de Q₁ − 1,5 IQR ou Q₃ + 1,5 IQR.</li>
+<li>p-value = P(résultat aussi extrême | H₀). Rejet si p ≤ α. α = risque de 1ʳᵉ espèce. Puissance = 1 − β, croît avec n.</li>
+</ul></div>
+
+<div class="card big"><h2>Étude : les 8 erreurs qui reviennent</h2>
+<ul>
+<li><b>p = 0,06 ou 0,07 « significatif »</b> : faux, il faut p ≤ 0,05.</li>
+<li><b>p-value = P(H₀ vraie)</b> : faux, calculée sous H₀.</li>
+<li><b>« Non significatif donc aucun effet »</b> : faux, puissance faible.</li>
+<li><b>Moyenne</b> d'une variable <b>qualitative codée</b> (1 à 4) : effectifs. Moyenne d'une variable <b>très asymétrique</b> : médiane et quartiles. IQR = Q₃ − Q₁.</li>
+<li><b>Apparié / indépendant</b> : mêmes sujets, t apparié sur les différences ; groupes distincts (même effectif), Welch. Pas d'appariement par ordre alphabétique.</li>
+<li><b>Conditions</b> : χ² exige tous les attendus ≥ 5 (sinon Fisher) ; petit n, quantile de Student, pas 1,96 ; Shapiro non significatif ne prouve pas la normalité ; Poisson exige variance ≈ moyenne.</li>
+<li><b>Test du signe</b> : retirer les ex æquo avant de compter.</li>
+<li><b>Choix après coup</b> : unilatéral décidé après la p-value bilatérale (risque doublé) ; <b>tests multiples</b> : 1 − 0,95ᵐ, Bonferroni 0,05/m ; <b>test global</b> (Kruskal-Wallis, ANOVA) ne dit pas quels groupes diffèrent.</li>
+</ul></div>
+
+<div class="card"><h2>Quel test ?</h2>
+<ul>
+<li>1 échantillon vs référence : t (z si n grand) / signe, Wilcoxon signé.</li>
+<li>Avant/après : t apparié / Wilcoxon signé, signe.</li>
+<li>2 groupes : Welch / Mann-Whitney. ≥ 3 groupes : ANOVA / Kruskal-Wallis, puis post-hoc corrigé.</li>
+<li>2 quantitatives : Pearson (linéaire) / Spearman (monotone), nuage de points d'abord.</li>
+<li>Proportion : z si np₀ ≥ 5 et n(1−p₀) ≥ 5, sinon binomial exact. 2 qualitatives : χ² (attendus ≥ 5) / Fisher 2 × 2.</li>
+</ul></div>
+
+<div class="card"><h2>Rédaction</h2>
+<ul>
+<li>Phrase de conclusion : « on rejette H₀ au seuil 5 % » ou « l'étude ne met pas en évidence de différence ».</li>
+<li>Pas de « prouvé », pas de « 95 % de chances que H₀ soit fausse », pas de causalité à partir d'une corrélation.</li>
+<li>Même quand tu ne peux pas calculer, nomme la bonne méthode et la condition qui manque.</li>
+</ul></div>
+<p class="mu"><a href="fiche.html">Fiche complète</a> · <a href="examen-blanc.html">Examen blanc</a> · <a href="cours.html">Cours</a></p>
+</main>
+</body>
+</html>

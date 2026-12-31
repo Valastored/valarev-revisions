@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PBS1 (statistiques) : examen blanc chronométré</title>
+<style>
+:root{color-scheme:dark;--bg:#12151b;--card:#181c24;--bd:#2c3340;--tx:#e6e8ec;--mu:#9aa3b2;--ac:#7aa2ff;--ok:#3fb96b;--ko:#ff6b5e;--btn:#0f1115}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:14px 14px 80px}
+a{color:var(--ac)}
+h1{font-size:1.5rem;margin:.4em 0}
+h2{font-size:1.2rem;margin:1.4em 0 .5em;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:10px 0}
+.mu{color:var(--mu)}
+button{background:var(--ac);color:var(--btn);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:#2c3340;color:var(--tx)}
+.timer{position:sticky;top:0;z-index:5;background:#181c24;border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.clock{font-size:1.8rem;font-variant-numeric:tabular-nums;font-weight:700}
+.phase{padding:2px 10px;border-radius:99px;background:#2c3340}
+.q{padding:10px 0;border-top:1px dashed var(--bd)}
+.q label{display:block;padding:4px 6px;border-radius:6px;cursor:pointer}
+.q label.ok{background:rgba(63,185,107,.18);outline:1px solid var(--ok)}
+.q label.ko{background:rgba(255,107,94,.18);outline:1px solid var(--ko)}
+.why{margin-top:6px;padding:6px 10px;border-left:4px solid var(--ac);background:#161b25;border-radius:0 8px 8px 0;display:none}
+.show .why{display:block}
+.formula{background:#12151b;border:1px solid var(--bd);border-radius:8px;padding:4px 10px;font-family:"Cambria Math",Cambria,Georgia,serif;display:inline-block}
+.study p{margin:.5em 0}
+table{border-collapse:collapse;margin:8px 0;font-size:.95rem}
+th,td{border:1px solid var(--bd);padding:5px 9px;text-align:center}
+th{background:#1d2330}
+textarea{width:100%;min-height:200px;background:#12151b;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:inherit}
+.corr{display:none}
+.corr.on{display:block}
+.err{border:1px solid var(--bd);border-left:4px solid var(--ko);border-radius:8px;padding:8px 12px;margin:10px 0;background:#12151b}
+.lvl{font-size:.8rem;padding:1px 8px;border-radius:99px;background:#2c3340;color:var(--mu)}
+.score{font-size:1.1rem;margin:8px 0}
+@media print{
+:root{color-scheme:light;--bg:#fff;--card:#fff;--bd:#999;--tx:#000;--mu:#333;--ac:#0b3d91;--ok:#0a6b2c;--ko:#a01010;--btn:#fff}
+body{background:#fff;color:#000}
+.timer,button,textarea{display:none!important}
+.why,.corr{display:block!important}
+.err,.formula,th{background:#fff!important}
+.card,.err{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<div><a href="index.html">← Sommaire</a></div>
+<h1>Examen blanc chronométré (format réel)</h1>
+<div class="card">
+<p><b>Format reproduit d'après les mails :</b> 1 h 30 en tout, sur ordinateur (Moodle). Partie 1 : QCM de 30 min sur les 4 premiers CM et TP. Partie 2 : étude de document d'1 h, avec des erreurs à relever et justifier (tout le programme sauf les intervalles de confiance). Aucun document, pas d'internet, pas de calculatrice.</p>
+<p class="mu">Barème indicatif (le barème officiel n'est pas connu) : QCM 15 points (1 par question), étude 16 points (8 erreurs × 2 : 1 pour repérer, 1 pour justifier). Note sur 20 ≈ total × 20 / 31. Les sujets sont originaux, construits sur le modèle des études d'entraînement du cours (les annales du dépôt sont des probabilités et ne collent pas à ce programme).</p>
+</div>
+
+<div class="timer" id="timer">
+<span class="clock" id="clock">90:00</span><span class="phase" id="phase">Prêt</span>
+<button id="go">Démarrer</button><button class="sec" id="pause">Pause</button><button class="sec" id="reset">Réinitialiser</button>
+</div>
+
+<h2>Partie 1 : QCM (30 min, 15 questions)</h2>
+<div class="card" id="qcm"></div>
+<button id="corrQ">Corriger le QCM</button>
+<div class="score" id="scoreQ"></div>
+
+<h2>Partie 2 : étude de document (1 h)</h2>
+<p>Consigne : relève toutes les erreurs (il y en a 8 de difficulté variable) : cite le passage, explique pourquoi c'est faux, dis quelle analyse il aurait fallu faire. Écris ton brouillon ci-dessous ou sur papier.</p>
+<div class="card study">
+<h3 style="margin-top:0">Un outil de revue de code accélère-t-il la correction de bugs ?</h3>
+<p class="mu">Étude fictive menée dans une entreprise de logiciels, contenant des erreurs volontaires.</p>
+<p><b>1. Contexte.</b> Une équipe technique veut savoir si un nouvel outil de revue de code aide les développeurs à corriger plus vite des bugs et avec une meilleure qualité, avant de le déployer dans toute l'entreprise.</p>
+<p><b>2. Données et méthode.</b> 40 développeurs ont été tirés au sort en deux groupes de 20 : groupe outil et groupe témoin. Chacun a corrigé le même lot de 5 bugs ; on a mesuré le temps total (en minutes). Nous avons aussi recueilli : le niveau d'expérience (codé 1 = junior, 2 = confirmé, 3 = senior), le nombre de commits du mois précédent, un score de qualité du code noté sur 20 par un relecteur, le fait d'avoir ou non provoqué une erreur de merge, et, pour 10 développeurs du groupe outil, une note de satisfaction sur 10 avant puis après la période d'essai. Le seuil retenu est 5 %.</p>
+<p><b>3.1 Temps de correction.</b></p>
+<table><tr><th>Groupe</th><th>Effectif</th><th>Temps moyen (écart-type)</th></tr><tr><td>Outil</td><td>20</td><td>42 (12)</td></tr><tr><td>Témoin</td><td>20</td><td>47 (13)</td></tr></table>
+<p>Le test de Welch bilatéral donne t = 1,26 et p = 0,21. L'écart de 5 minutes n'est pas significatif : l'outil n'a donc aucun effet sur le temps de correction.</p>
+<p><b>3.2 Qualité du code.</b> Le score moyen est de 14,1 dans le groupe outil contre 12,6 dans le groupe témoin. Le test de Welch donne p = 0,06 : le résultat est significatif au seuil de 5 %, l'outil améliore la qualité du code.</p>
+<p><b>3.3 Expérience.</b> Le niveau d'expérience moyen vaut 2,1 dans le groupe outil et 1,8 dans le groupe témoin : le groupe outil compte donc des profils un peu plus expérimentés.</p>
+<p><b>3.4 Activité.</b> Le nombre de commits du mois précédent varie de 0 à 240 ; la moyenne vaut 31, la médiane 14, les quartiles 6 et 30. Un développeur type fait donc environ 31 commits par mois.</p>
+<p><b>3.5 Erreurs de merge.</b> Une erreur de merge a été provoquée par 1 développeur sur 20 dans le groupe outil, contre 7 sur 20 dans le groupe témoin. Le test du χ² donne χ² = 5,6 et p = 0,018 : l'outil réduit significativement les erreurs de merge.</p>
+<p><b>3.6 Satisfaction.</b> Sur les 10 développeurs du groupe outil interrogés avant et après, la note a augmenté pour 8, n'a baissé pour aucun et n'a pas changé pour 2. Sous H₀ (pas de changement), le nombre d'augmentations N suit une loi binomiale B(10, 1/2), d'où P(N ≥ 8) = 56/1024 ≈ 0,055 et un test bilatéral de p ≈ 0,11 : la variation de satisfaction n'est pas significative.</p>
+<p><b>3.7 Par type de bug.</b> Pour savoir où l'outil est utile, nous avons comparé les deux groupes séparément pour chacun des 10 types de bugs (concurrence, mémoire, réseau, interface, base de données, etc.), à 5 %. Seul le type « concurrence » est significatif (p = 0,03) : l'outil est efficace pour les bugs de concurrence.</p>
+<p><b>3.8 Effet de l'expérience.</b> Un test de Kruskal-Wallis sur les temps de correction selon le niveau (junior, confirmé, senior) donne p = 0,02 : les trois niveaux ont donc des temps différents deux à deux, les seniors étant les plus rapides.</p>
+<p><b>4. Conclusion.</b> L'outil ne fait pas gagner de temps, mais il améliore la qualité du code, réduit les erreurs de merge et convient particulièrement aux bugs de concurrence. Nous recommandons de le déployer partout.</p>
+</div>
+<textarea id="notes" placeholder="Ton brouillon (non enregistré, il disparaît si tu recharges la page)"></textarea>
+<p><button id="corrE">Afficher la correction de l'étude</button></p>
+
+<div class="corr" id="corrBlock">
+<h2>Correction de l'étude (8 erreurs)</h2>
+<div class="err"><span class="lvl">Facile</span> <b>§3.2 : p = 0,06 déclaré significatif.</b><br>On rejette H₀ si p ≤ α = 0,05. Ici 0,06 &gt; 0,05 : on ne rejette pas. Il faut écrire « tendance non significative au seuil de 5 % » et ne pas conclure que l'outil améliore la qualité.</div>
+<div class="err"><span class="lvl">Facile</span> <b>§3.3 : moyenne d'une variable qualitative codée.</b><br>1, 2, 3 sont des étiquettes (junior, confirmé, senior) : une moyenne de 2,1 n'a pas de sens et dépend du codage. Il faut comparer les répartitions (effectifs et pourcentages par niveau) dans les deux groupes. Remarque : comme les groupes sont tirés au sort, un écart éventuel ne serait que du hasard.</div>
+<div class="err"><span class="lvl">Moyen</span> <b>§3.1 : « non significatif » interprété comme « aucun effet ».</b><br>Ne pas rejeter H₀ signifie seulement que les données ne permettent pas de conclure, surtout avec 20 personnes par groupe (puissance faible, erreur de 2ᵉ espèce). Vérification : t = 5/√(12²/20 + 13²/20) = 5/√15,65 ≈ 1,26, calcul correct. Phrase correcte : « l'étude ne met pas en évidence de différence de temps (p = 0,21) ».</div>
+<div class="err"><span class="lvl">Moyen</span> <b>§3.4 : la moyenne comme valeur typique d'une variable très asymétrique.</b><br>Moyenne 31 pour une médiane de 14, maximum 240 : quelques gros contributeurs tirent la moyenne vers le haut (elle est même au-dessus du 3ᵉ quartile 30). Il fallait résumer par la médiane et les quartiles : la moitié des développeurs fait 14 commits ou moins, un quart moins de 6.</div>
+<div class="err"><span class="lvl">Moyen</span> <b>§3.5 : χ² avec effectifs attendus inférieurs à 5.</b><br>8 erreurs de merge sur 40 personnes, 20 par groupe : effectif attendu par groupe = 8 × 20 / 40 = 4 &lt; 5. L'approximation du χ² n'est pas fiable. Test adapté : Fisher exact (tableau 2 × 2), qui donne p ≈ 0,04 : la conclusion tient, mais avec une preuve moins forte que p = 0,018.</div>
+<div class="err"><span class="lvl">Difficile</span> <b>§3.6 : ex æquo gardés dans le test du signe.</b><br>Les 2 développeurs dont la note n'a pas changé n'ont pas de signe : on les retire. Il reste n = 8, avec 8 augmentations. Sous H₀, N ~ B(8, 1/2), P(N = 8) = 1/256, p bilatérale = 2/256 ≈ 0,008 : la hausse de satisfaction est significative, à l'inverse de la conclusion de l'étude.</div>
+<div class="err"><span class="lvl">Difficile</span> <b>§3.7 : pêche aux sous-groupes (10 tests non corrigés).</b><br>Avec 10 tests à 5 % et aucun effet, P(au moins un « significatif ») = 1 − 0,95¹⁰ ≈ 0,40. Un seul p = 0,03 sur 10 est attendu par hasard. Avec Bonferroni, le seuil par test est 0,05/10 = 0,005 : aucun type de bug n'est significatif. Les sous-groupes auraient dû être choisis avant l'analyse, et le résultat n'est qu'une piste à confirmer.</div>
+<div class="err"><span class="lvl">Difficile</span> <b>§3.8 : un test global lu comme des comparaisons deux à deux.</b><br>Kruskal-Wallis : H₀ « les 3 niveaux ont la même distribution », H₁ « au moins un diffère ». Rejeter H₀ ne dit ni lesquels diffèrent, ni que tous diffèrent, ni l'ordre. Il faut ensuite des comparaisons deux à deux (Mann-Whitney, 3 comparaisons) avec correction (Bonferroni : 0,05/3 ≈ 0,017).</div>
+<p class="mu">Conséquence sur la conclusion : seule la baisse des erreurs de merge (en Fisher) et la hausse de satisfaction tiennent ; la « meilleure qualité du code », l'« absence d'effet sur le temps » et l'« efficacité sur la concurrence » ne sont pas démontrées. Compte 1 point pour avoir repéré l'erreur et 1 point pour la justification correcte.</p>
+<div class="card">
+<b>Grille d'auto-évaluation</b> : 14 à 16 sur l'étude, tu maîtrises ; 9 à 13, relis la checklist de la <a href="fiche.html">fiche</a> ; moins de 9, refais l'<a href="cours.html">étape 6 du cours</a> puis les études d'entraînement de Moodle.
+</div>
+</div>
+
+<p class="mu"><a href="express.html">Fiche express</a> · <a href="index.html">Sommaire</a></p>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+var Q=[
+{q:'Un échantillon statistique de X est :',o:['une liste de valeurs numériques fixées x₁,…,xₙ','une famille de variables aléatoires i.i.d. de même loi que X','n variables toutes égales à X','la population entière'],a:1,w:'Avant la mesure, Xᵢ est aléatoire ; après la mesure on obtient la valeur fixée xᵢ. L\'indépendance et l\'identité de loi sont les deux conditions.'},
+{q:'Parmi ces statistiques, laquelle est un estimateur de E[X] ?',o:['n','Xₙ − X₁','(1/n)ΣXᵢ','σ'],a:2,w:'X̄ est construite pour approcher E[X]. n est une constante, Xₙ − X₁ a une espérance nulle, σ est un paramètre (pas une fonction de l\'échantillon).'},
+{q:'Une variable « vœu d\'orientation » est codée 1, 2, 3, 4. Comment la décrire ?',o:['Par sa moyenne','Par les effectifs et pourcentages de chaque modalité','Par sa médiane et son écart-type','Par un nuage de points'],a:1,w:'Variable qualitative : les codes sont des étiquettes, la moyenne dépend du codage. On donne la répartition (diagramme en barres).'},
+{q:'Q₁ = 10 et Q₃ = 18. Le seuil haut d\'une boîte à moustaches (valeurs atypiques) vaut :',o:['26','30','36','22'],a:1,w:'IQR = 8 ; Q₃ + 1,5 × IQR = 18 + 12 = 30.'},
+{q:'Histogramme étalé vers la droite (queue longue à droite). On a en général :',o:['moyenne = médiane','moyenne &lt; médiane','moyenne &gt; médiane','aucune relation'],a:2,w:'Les grandes valeurs tirent la moyenne vers le haut, la médiane y est peu sensible.'},
+{q:'σ² = 36 et n = 9. L\'écart-type de X̄ vaut :',o:['6','4','2','0,5'],a:2,w:'Var(X̄) = σ²/n = 4, donc écart-type = 2 (= σ/√n = 6/3).'},
+{q:'Pour diviser par 2 l\'écart-type de X̄, il faut :',o:['doubler n','multiplier n par 4','multiplier n par 2√2','diviser n par 2'],a:1,w:'écart-type = σ/√n : diviser par 2 impose √n × 2, donc n × 4.'},
+{q:'n = 5, σ² = 10, Vₙ = (1/n)Σ(Xᵢ − X̄)². E[Vₙ] vaut :',o:['10','8','12,5','2'],a:1,w:'E[Vₙ] = ((n−1)/n)σ² = 0,8 × 10 = 8. Vₙ est biaisé ; S² avec 1/(n−1) ne l\'est pas.'},
+{q:'Un estimateur a un biais de −1 et une variance de 3. Son EQM vaut :',o:['2','4','3','8'],a:1,w:'EQM = biais² + variance = 1 + 3 = 4. Le signe du biais disparaît au carré.'},
+{q:'Sondage Bernoulli : 12 « oui » sur 30. L\'estimateur du maximum de vraisemblance de p est :',o:['0,12','0,3','0,4','0,6'],a:2,w:'p̂ = x̄ = 12/30 = 0,4 (dérivée de k ln p + (n−k) ln(1−p) nulle en k/n).'},
+{q:'Nombre de défauts par pièce : moyenne 3, variance 12. Le modèle de Poisson est :',o:['adapté, avec λ̂ = 3','adapté, avec λ̂ = 12','inadapté, car la variance devrait être proche de la moyenne','inadapté, car Poisson ne modélise pas des comptages'],a:2,w:'Poisson impose E = Var = λ. Ici la variance est 4 fois la moyenne : sur-dispersion, le modèle est faux même si x̄ reste l\'EMV si on suppose Poisson.'},
+{q:'La p-value est :',o:['la probabilité que H₀ soit vraie','la probabilité, sous H₀, d\'obtenir un résultat au moins aussi extrême que celui observé','la probabilité que H₁ soit vraie','le risque de seconde espèce'],a:1,w:'Elle se calcule en supposant H₀ vraie. Ce n\'est ni P(H₀) ni P(H₁).'},
+{q:'Le seuil α = 5 % est :',o:['la probabilité de rejeter H₀ alors qu\'elle est vraie','la probabilité de ne pas rejeter H₀ alors qu\'elle est fausse','la puissance','la p-value maximale possible'],a:0,w:'α est l\'erreur de 1ʳᵉ espèce. La probabilité de ne pas rejeter une H₀ fausse est β ; la puissance est 1 − β.'},
+{q:'p = 0,04 avec α = 5 %. La conclusion correcte est :',o:['H₀ est démontrée fausse avec certitude','on rejette H₀ au seuil de 5 %','il y a 4 % de chances que H₀ soit vraie','on accepte H₀'],a:1,w:'p ≤ α : rejet. Mais « rejet » ne veut pas dire certitude, et la p-value n\'est pas P(H₀).'},
+{q:'À effet et variabilité fixés, si on augmente n, la puissance du test :',o:['diminue','reste identique','augmente','devient égale à α'],a:2,w:'Plus de données, erreur-type plus petite (σ/√n), donc plus de chances de détecter un effet réel (β baisse).'}
+];
+(function(){var box=$('qcm');Q.forEach(function(q,i){var d=document.createElement('div');d.className='q';d.id='q'+i;var h='<div><b>'+(i+1)+'.</b> '+q.q+'</div>';q.o.forEach(function(t,k){h+='<label><input type="radio" name="r'+i+'" value="'+k+'"> '+t+'</label>'});h+='<div class="why"><b>Correction :</b> réponse '+'ABCD'.charAt(q.a)+'. '+q.w+'</div>';d.innerHTML=h;box.appendChild(d)})})();
+$('corrQ').onclick=function(){var s=0;Q.forEach(function(q,i){var d=$('q'+i),sel=d.querySelector('input:checked'),v=sel?+sel.value:-1;if(v===q.a)s++;d.querySelectorAll('label').forEach(function(l,k){l.className=(k===q.a?'ok':(k===v?'ko':''))});d.classList.add('show')});
+ $('scoreQ').innerHTML='Score QCM : <b>'+s+' / 15</b>'+(s>=12?' : très bien.':(s>=9?' : correct, relis les justifications des erreurs.':' : reprends les étapes 1 à 4 du cours.'))};
+$('corrE').onclick=function(){$('corrBlock').classList.add('on');$('corrBlock').scrollIntoView()};
+/* minuteur */
+var TOT=90*60,left=TOT,iv=null;
+function fmt(t){var m=Math.floor(t/60),s=t%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+function upd(){$('clock').textContent=fmt(Math.max(left,0));var el=TOT-left,p;
+ if(left<=0)p='Temps écoulé';else if(el<1800)p='Partie 1 : QCM (reste '+fmt(1800-el)+')';else p='Partie 2 : étude de document';
+ if(iv===null&&left===TOT)p='Prêt';$('phase').textContent=p;
+ $('clock').style.color=(left<300&&left>0)?'#ff6b5e':'';}
+function tick(){left--;upd();if(left<=0){clearInterval(iv);iv=null}}
+$('go').onclick=function(){if(iv===null&&left>0){iv=setInterval(tick,1000);upd()}};
+$('pause').onclick=function(){if(iv!==null){clearInterval(iv);iv=null;$('phase').textContent='En pause'}};
+$('reset').onclick=function(){clearInterval(iv);iv=null;left=TOT;upd()};
+upd();
+</script>
+</body>
+</html>
