@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>SQL – Fiche ciblée</title>
+<style>
+:root{color-scheme:dark;--bg:#12151b;--card:#181c24;--bd:#2c3340;--tx:#e6e8ec;--sec:#9aa3b2;--ac:#7aa2ff;--ok:#3fb96b;--ko:#ff6b5e}
+*{box-sizing:border-box}body{margin:auto;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,sans-serif;padding:12px;max-width:860px}
+a{color:var(--ac)}h1{font-size:1.5rem}h2{font-size:1.2rem;color:var(--ac);margin:.2em 0 .5em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin:12px 0}
+code,pre{font-family:ui-monospace,Consolas,monospace;background:#0f1218;border:1px solid var(--bd);border-radius:6px}code{padding:1px 5px}pre{padding:10px;overflow:auto}
+.sec{color:var(--sec)}.ko{color:var(--ko)}.ok{color:var(--ok)}table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{border:1px solid var(--bd);padding:5px 8px;text-align:left;vertical-align:top}th{color:var(--sec)}
+@media print{:root{color-scheme:light}body{background:#fff;color:#000}.card,code,pre{background:#fff;color:#000;border-color:#999}h2,a{color:#000}.sec,.ko,.ok{color:#000}}
+</style></head><body>
+<a href="index.html">← Sommaire</a>
+<h1>SQL : fiche ciblée</h1>
+<p class="sec">Le programme exact n'a pas été annoncé dans les mails et aucune annale n'était disponible : cette fiche couvre le socle SQL attendu en début de cycle ingénieur. Si ton cours a insisté sur un point (fonctions de fenêtre, CTE, transactions), garde-le en bonus. Format connu : 30 min sur Moodle puis 2h30 sur machine ou papier (« intra »), sans notes.</p>
+
+<div class="card"><h2>Ce qui tombe le plus (par ordre de rentabilité)</h2>
+<table><tr><th>Notion</th><th>Type de question probable</th><th>Type</th></tr>
+<tr><td>Jointures (INNER / LEFT)</td><td>Écrire une requête sur 2 à 3 tables ; prédire le nombre de lignes</td><td>Méthode</td></tr>
+<tr><td>GROUP BY / HAVING / agrégats</td><td>« Par client, le total… ; seulement ceux avec plus de… »</td><td>Méthode</td></tr>
+<tr><td>NULL</td><td>QCM sur ce que renvoie une expression ; COUNT(*) vs COUNT(col)</td><td>Piège</td></tr>
+<tr><td>Sous-requêtes, EXISTS, NOT IN</td><td>« Sans commande », « plus que la moyenne », « le maximum »</td><td>Méthode + piège</td></tr>
+<tr><td>Ordre d'exécution</td><td>QCM : pourquoi cette requête est invalide</td><td>Par cœur</td></tr>
+<tr><td>DDL, contraintes, DML</td><td>Écrire un CREATE TABLE ; dire si un INSERT passe</td><td>Par cœur</td></tr></table></div>
+
+<div class="card"><h2>Méthode 1 : écrire une requête à jointures et agrégat</h2>
+<ol><li>Lire la question et souligner le <b>résultat attendu par ligne</b> (« par service » = une ligne par service = GROUP BY service).</li>
+<li>Lister les tables nécessaires, puis le chemin de clés (clé étrangère = clé primaire).</li>
+<li>Décider quel côté doit être <b>conservé en entier</b> : si on veut aussi ceux sans correspondance, c'est un LEFT JOIN depuis cette table.</li>
+<li>Filtres sur les lignes : WHERE. Filtres sur un agrégat : HAVING.</li>
+<li>Vérifier le SELECT : chaque colonne non agrégée est dans le GROUP BY.</li>
+<li>Tester mentalement sur 2 ou 3 lignes dont une ligne limite (sans correspondance, avec NULL).</li></ol>
+<pre>SELECT s.nom, COUNT(e.id) AS nb
+FROM service s
+LEFT JOIN employe e ON e.service_id = s.id
+GROUP BY s.id, s.nom
+HAVING COUNT(e.id) &lt; 2
+ORDER BY nb DESC;</pre></div>
+
+<div class="card"><h2>Méthode 2 : « le plus / plus que la moyenne / sans… »</h2>
+<table><tr><th>Question</th><th>Schéma</th></tr>
+<tr><td>Salaire maximal, lignes qui l'atteignent</td><td><code>WHERE salaire = (SELECT MAX(salaire) FROM employe)</code> (garde les ex aequo, contrairement à ORDER BY … LIMIT 1)</td></tr>
+<tr><td>Au-dessus de la moyenne</td><td><code>WHERE salaire &gt; (SELECT AVG(salaire) FROM employe)</code></td></tr>
+<tr><td>Au-dessus de la moyenne de son service</td><td>sous-requête corrélée : <code>… &gt; (SELECT AVG(salaire) FROM employe x WHERE x.service_id = e.service_id)</code></td></tr>
+<tr><td>Sans aucune ligne liée</td><td><code>NOT EXISTS (SELECT 1 …)</code> ou <code>LEFT JOIN … WHERE autre.cle IS NULL</code></td></tr>
+<tr><td>Dans A et dans B / dans A mais pas B</td><td><code>INTERSECT</code> / <code>EXCEPT</code> (ou IN / NOT EXISTS)</td></tr>
+<tr><td>Le « top n » par groupe</td><td>sous-requête corrélée de comptage, ou fonction de fenêtre si vue en cours</td></tr></table></div>
+
+<div class="card"><h2>Méthode 3 : prédire un résultat à la main</h2>
+<ol><li>Écrire la table de départ après FROM / JOIN (nombre de lignes).</li><li>Barrer les lignes qui ne passent pas le WHERE (une comparaison avec NULL ne passe pas).</li><li>Regrouper, calculer les agrégats en ignorant les NULL.</li><li>Appliquer HAVING, puis trier.</li></ol></div>
+
+<div class="card"><h2>Méthode 4 : DDL et contraintes</h2>
+<pre>CREATE TABLE commande (
+  id INT PRIMARY KEY,
+  client_id INT NOT NULL REFERENCES client(id),
+  montant DECIMAL(8,2) CHECK (montant &gt;= 0),
+  date_cmd DATE DEFAULT CURRENT_DATE,
+  UNIQUE (client_id, date_cmd)
+);</pre>
+<p>Ordre de création : tables parentes d'abord. Clé primaire composée : <code>PRIMARY KEY (a, b)</code>. Pour chaque INSERT proposé, vérifier dans l'ordre : types, NOT NULL, unicité, clé étrangère, CHECK.</p></div>
+
+<div class="card"><h2>Pièges classiques</h2><ul>
+<li class="ko"><code>= NULL</code> au lieu de <code>IS NULL</code> : renvoie toujours 0 ligne.</li>
+<li class="ko"><code>NOT IN</code> avec une sous-requête qui peut contenir NULL : résultat vide.</li>
+<li class="ko"><code>COUNT(*)</code> sur un LEFT JOIN : compte la ligne « vide » (1 au lieu de 0). Utiliser <code>COUNT(table_droite.cle)</code>.</li>
+<li class="ko">Filtre de la table de droite dans le WHERE d'un LEFT JOIN : annule le LEFT. Le mettre dans le ON.</li>
+<li class="ko">Colonne dans le SELECT absente du GROUP BY (refusé par la norme et la plupart des SGBD).</li>
+<li class="ko">Agrégat dans WHERE : interdit, utiliser HAVING.</li>
+<li class="ko">Alias du SELECT utilisé dans WHERE : pas encore évalué.</li>
+<li class="ko"><code>UNION</code> supprime les doublons (et coûte un tri) ; <code>UNION ALL</code> les garde. Les deux requêtes doivent avoir le même nombre de colonnes de types compatibles.</li>
+<li class="ko">Jointure sans condition ON : produit cartésien (n × m lignes).</li>
+<li class="ko">UPDATE / DELETE sans WHERE : toute la table.</li>
+<li class="ko"><code>AVG</code> ignore les NULL : la moyenne n'est pas somme / nombre de lignes.</li>
+<li class="ko"><code>DISTINCT</code> porte sur toutes les colonnes du SELECT, pas seulement la première.</li>
+<li class="ko"><code>LIKE '%a%'</code> : <code>%</code> = n'importe quelle suite, <code>_</code> = un seul caractère.</li></ul></div>
+
+<div class="card"><h2>Par cœur</h2>
+<p>Ordre logique : FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT.<br>
+Logique 3 valeurs : FALSE AND ? = FALSE ; TRUE OR ? = TRUE ; sinon UNKNOWN.<br>
+Jointures : INNER (intersection), LEFT / RIGHT (un côté conservé), FULL (les deux), CROSS (n × m).<br>
+Contraintes : PRIMARY KEY, UNIQUE, NOT NULL, CHECK, FOREIGN KEY, DEFAULT.<br>
+Sous-langages : DDL (CREATE, ALTER, DROP), DML (INSERT, UPDATE, DELETE), DQL (SELECT), DCL (GRANT, REVOKE), TCL (COMMIT, ROLLBACK).</p></div>
+</body></html>

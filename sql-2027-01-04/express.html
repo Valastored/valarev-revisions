@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>SQL – Express jour J</title>
+<style>
+:root{color-scheme:dark;--bg:#12151b;--card:#181c24;--bd:#2c3340;--tx:#e6e8ec;--sec:#9aa3b2;--ac:#7aa2ff;--ok:#3fb96b;--ko:#ff6b5e}
+*{box-sizing:border-box}body{margin:auto;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif;padding:10px;max-width:640px}
+a{color:var(--ac)}h1{font-size:1.35rem}h2{font-size:1.05rem;color:var(--ac);margin:.1em 0 .4em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:10px 0}
+code{font-family:ui-monospace,Consolas,monospace;background:#0f1218;border:1px solid var(--bd);border-radius:5px;padding:0 4px;word-break:break-word}
+.sec{color:var(--sec)}.ko{color:var(--ko)}ul,ol{padding-left:1.2em;margin:.3em 0}
+@media print{:root{color-scheme:light}body{background:#fff;color:#000}.card,code{background:#fff;color:#000;border-color:#999}h2,a,.sec,.ko{color:#000}}
+</style></head><body>
+<a href="index.html">← Sommaire</a>
+<h1>SQL : express jour J</h1>
+<p class="sec">Lundi 4 janvier : 9h00 à 12h00. 30 min sur Moodle, puis 2h30 d'intra. Pas de notes, pas d'internet. Arriver 20 min avant.</p>
+
+<div class="card"><h2>Ordre d'exécution</h2>FROM / JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT. Pas d'alias ni d'agrégat dans WHERE.</div>
+
+<div class="card"><h2>Jointures</h2><ul><li>Garder tout un côté : <code>LEFT JOIN</code> depuis ce côté.</li><li>Filtre sur la table de droite : dans le <code>ON</code>, pas dans le WHERE.</li><li>Pas de ON : produit cartésien n × m.</li><li>Compter les absents : <code>COUNT(droite.cle)</code>, pas <code>COUNT(*)</code>.</li></ul></div>
+
+<div class="card"><h2>Agrégats</h2><ul><li>Ignorent NULL (sauf <code>COUNT(*)</code>).</li><li>SELECT : colonnes du GROUP BY ou agrégats, rien d'autre.</li><li>Filtre avant : WHERE. Filtre sur agrégat : HAVING.</li></ul></div>
+
+<div class="card"><h2>NULL</h2><ul><li>Comparer avec <code>IS NULL</code>, jamais <code>= NULL</code>.</li><li>Comparaison avec NULL = UNKNOWN = ligne rejetée.</li><li>FALSE AND ? = FALSE ; TRUE OR ? = TRUE.</li><li><code>COALESCE(x, 0)</code> remplace NULL.</li></ul></div>
+
+<div class="card"><h2>Sous-requêtes</h2><ul><li>Max / moyenne : <code>= (SELECT MAX(…))</code>.</li><li>« Sans… » : <code>NOT EXISTS</code> (jamais <code>NOT IN</code> si NULL possible).</li><li>Corrélée : référence la ligne externe, réévaluée par ligne.</li><li><code>UNION</code> sans doublons, <code>UNION ALL</code> avec.</li></ul></div>
+
+<div class="card"><h2>DDL / DML</h2><ul><li>PRIMARY KEY = unique + non NULL. UNIQUE accepte plusieurs NULL (selon SGBD).</li><li>Clé étrangère : valeur existante ou NULL.</li><li>Créer les parents avant les enfants.</li><li>UPDATE / DELETE sans WHERE = toute la table.</li></ul></div>
+
+<div class="card"><h2>Gestion du temps</h2><ol><li>Moodle (30 min) : lire toutes les options, éliminer les pièges NULL / NOT IN.</li><li>Intra : faire d'abord les questions faciles, écrire les requêtes complètes, et tester si une base est fournie.</li><li>Garder 10 min pour relire : GROUP BY complet, point-virgule, alias.</li></ol></div>
+
+<div class="card"><h2>Dernier réflexe</h2><span class="ko">Avant de rendre :</span> chaque requête répond-elle à la question (une ligne par quoi ?), et que se passe-t-il avec un NULL ou un cas sans correspondance ?</div>
+</body></html>

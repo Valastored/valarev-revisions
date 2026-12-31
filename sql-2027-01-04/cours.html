@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>SQL – Cours interactif</title>
+<style>
+:root{color-scheme:dark;--bg:#12151b;--card:#181c24;--bd:#2c3340;--tx:#e6e8ec;--sec:#9aa3b2;--ac:#7aa2ff;--ok:#3fb96b;--ko:#ff6b5e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,sans-serif;padding:12px;max-width:860px;margin:auto}
+a{color:var(--ac)}h1{font-size:1.5rem;margin:.4em 0}h2{font-size:1.25rem;margin:.2em 0 .6em;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin:12px 0}
+code,pre{font-family:ui-monospace,Consolas,monospace;background:#0f1218;border:1px solid var(--bd);border-radius:6px}code{padding:1px 5px}pre{padding:10px;overflow:auto;margin:8px 0}
+.sec{color:var(--sec)}button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:8px 12px;background:var(--ac);color:#0f1115;margin:3px}
+button.alt{background:#2c3340;color:var(--tx)}button.on{outline:2px solid var(--tx)}
+button.ok{background:var(--ok);color:#0f1115}button.ko{background:var(--ko);color:#0f1115}
+table{border-collapse:collapse;margin:8px 0;font-size:.92rem}td,th{border:1px solid var(--bd);padding:4px 9px;text-align:left}th{background:#0f1218;color:var(--sec)}
+.nav{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}.nav button{padding:6px 10px}
+.step{display:none}.step.show{display:block}.exp{display:none;margin-top:8px;color:var(--sec)}.exp.show{display:block}
+.q{margin:10px 0}.tag{color:var(--ko)}.good{color:var(--ok)}.bad{color:var(--ko)}.scroll{overflow-x:auto}
+svg text{fill:#e6e8ec;font:13px system-ui}
+@media print{:root{color-scheme:light}body{background:#fff;color:#000}.card,code,pre,th{background:#fff;color:#000;border-color:#999}h2,a{color:#000}button{border:1px solid #000;background:#fff;color:#000}.step{display:block!important}.nav{display:none}.exp{display:block!important;color:#000}svg text{fill:#000}}
+</style></head><body>
+<a href="index.html">← Sommaire</a>
+<h1>SQL : cours interactif (version optimale)</h1>
+<p class="sec">6 notions qui rapportent le plus de points. Pour chaque étape : explication, schéma à manipuler, mini-QCM corrigé. Les tables d'exemple sont les mêmes partout.</p>
+<div class="card"><b>Tables d'exemple</b> (<code>NULL</code> = valeur absente)
+<div class="scroll"><table><tr><th colspan="5">employe</th><th colspan="2">service</th></tr>
+<tr><th>id</th><th>nom</th><th>salaire</th><th>service_id</th><th>chef_id</th><th>id</th><th>nom</th></tr>
+<tr><td>1</td><td>Alice</td><td>3000</td><td>1</td><td>NULL</td><td>1</td><td>Info</td></tr>
+<tr><td>2</td><td>Bob</td><td>2500</td><td>1</td><td>1</td><td>2</td><td>RH</td></tr>
+<tr><td>3</td><td>Chloé</td><td>2000</td><td>2</td><td>1</td><td>3</td><td>Compta</td></tr>
+<tr><td>4</td><td>David</td><td>NULL</td><td>2</td><td>3</td><td></td><td></td></tr>
+<tr><td>5</td><td>Emma</td><td>2800</td><td>NULL</td><td>1</td><td></td><td></td></tr></table></div></div>
+<div class="nav" id="nav"></div>
+
+<!-- 1 -->
+<section class="step card" data-t="Ordre logique">
+<h2>1. Structure d'un SELECT et ordre d'exécution</h2>
+<p>On écrit <code>SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT</code>, mais le moteur évalue dans un autre ordre : <b>FROM</b> (et jointures), <b>WHERE</b> (filtre les lignes), <b>GROUP BY</b> (regroupe), <b>HAVING</b> (filtre les groupes), <b>SELECT</b> (calcule les colonnes et les alias), <b>DISTINCT</b>, <b>ORDER BY</b>, <b>LIMIT</b>. Conséquence : un alias défini dans le SELECT est utilisable dans ORDER BY, mais pas dans WHERE (dans la plupart des SGBD).</p>
+<p class="sec">Clique sur une étape pour voir son rôle.</p>
+<div id="ord"></div><div id="ordinfo" class="card"></div>
+<div class="q" data-ans="1"><b>Q.</b> Pourquoi <code>SELECT salaire*12 AS annuel FROM employe WHERE annuel>30000</code> échoue-t-il ?
+<div><button class="alt">Parce que * n'existe pas en SQL</button><button class="alt">Parce que WHERE est évalué avant le SELECT, l'alias n'existe pas encore</button><button class="alt">Parce qu'il faut un GROUP BY</button></div>
+<div class="exp">WHERE passe avant SELECT : l'alias n'est pas encore défini. On répète l'expression (<code>salaire*12>30000</code>) ou on passe par une sous-requête.</div></div>
+</section>
+
+<!-- 2 -->
+<section class="step card" data-t="Jointures">
+<h2>2. Les jointures</h2>
+<p><code>INNER JOIN</code> garde les paires qui vérifient la condition <code>ON</code>. <code>LEFT JOIN</code> garde en plus toutes les lignes de gauche sans correspondance (colonnes de droite à <code>NULL</code>). <code>RIGHT</code> est le symétrique, <code>FULL</code> garde les deux côtés (absent de MySQL), <code>CROSS JOIN</code> fait le produit cartésien (5×3 = 15 lignes ici). Piège : un filtre sur la table de droite dans le WHERE d'un LEFT JOIN retire les lignes NULL et le transforme en INNER ; le mettre dans le ON pour garder l'effet.</p>
+<div id="jbtn"></div><div class="scroll" id="jres"></div>
+<div class="q" data-ans="1"><b>Q.</b> Pour lister tous les services, même sans employé, avec leur nombre d'employés, on écrit :
+<div><button class="alt">employe INNER JOIN service puis COUNT(*)</button><button class="alt">service LEFT JOIN employe puis COUNT(employe.id) groupé par service</button><button class="alt">service LEFT JOIN employe puis COUNT(*) groupé par service</button></div>
+<div class="exp">Il faut partir de service (côté conservé) en LEFT JOIN, et compter une colonne de employe : <code>COUNT(*)</code> compterait 1 pour Compta (la ligne NULL existe), <code>COUNT(employe.id)</code> donne 0.</div></div>
+</section>
+
+<!-- 3 -->
+<section class="step card" data-t="GROUP BY">
+<h2>3. Agrégats, GROUP BY et HAVING</h2>
+<p>Les agrégats (<code>COUNT, SUM, AVG, MIN, MAX</code>) résument un groupe. Ils <b>ignorent les NULL</b>, sauf <code>COUNT(*)</code> qui compte les lignes. Règle d'or : toute colonne du SELECT est soit dans le GROUP BY, soit dans un agrégat. <code>WHERE</code> filtre les lignes avant regroupement, <code>HAVING</code> filtre les groupes après (donc seul HAVING peut utiliser un agrégat). Les NULL forment un groupe à part.</p>
+<p class="sec">Requête : <code>SELECT service_id, COUNT(*), COUNT(salaire), AVG(salaire) FROM employe …GROUP BY service_id</code></p>
+<div id="gbtn"></div><div class="scroll" id="gres"></div>
+<div class="q" data-ans="1"><b>Q.</b> Que renvoie <code>AVG(salaire)</code> sur le service RH (Chloé 2000, David NULL) ?
+<div><button class="alt">1000</button><button class="alt">2000</button><button class="alt">NULL</button></div>
+<div class="exp">AVG ignore les NULL : 2000 / 1 = 2000, pas 4000/2. Le piège est le même pour COUNT(salaire)=1 contre COUNT(*)=2.</div></div>
+</section>
+
+<!-- 4 -->
+<section class="step card" data-t="NULL">
+<h2>4. NULL et logique à trois valeurs</h2>
+<p>NULL veut dire « inconnu ». Toute comparaison avec NULL (<code>=, &lt;&gt;, &lt;, …</code>) donne <b>UNKNOWN</b>, et WHERE ne garde que les lignes TRUE. Pour tester : <code>IS NULL</code> / <code>IS NOT NULL</code>. Calculs : <code>NULL + 1</code> est NULL. Logique : <code>FALSE AND UNKNOWN</code> = FALSE, <code>TRUE OR UNKNOWN</code> = TRUE, sinon UNKNOWN. <code>COALESCE(x, valeur)</code> remplace NULL.</p>
+<p class="sec">Choisis une expression :</p><div id="nbtn"></div><div class="card" id="nres"></div>
+<div class="q" data-ans="0"><b>Q.</b> <code>SELECT nom FROM employe WHERE salaire &lt;&gt; 2500</code> renvoie combien de lignes ?
+<div><button class="alt">3 (David, de salaire NULL, est exclu)</button><button class="alt">4 (tous sauf Bob)</button><button class="alt">5</button></div>
+<div class="exp">Pour David, <code>NULL &lt;&gt; 2500</code> est UNKNOWN : ligne rejetée. Restent Alice, Chloé, Emma. Pour l'inclure : <code>OR salaire IS NULL</code>.</div></div>
+</section>
+
+<!-- 5 -->
+<section class="step card" data-t="Sous-requêtes">
+<h2>5. Sous-requêtes, IN / EXISTS et ensembles</h2>
+<p>Une sous-requête peut renvoyer une valeur (<code>= (SELECT MAX(…))</code>), une liste (<code>IN</code>) ou servir de test (<code>EXISTS</code>). Une sous-requête <b>corrélée</b> référence la requête externe et est réévaluée par ligne. <code>UNION</code> (sans doublons), <code>UNION ALL</code>, <code>INTERSECT</code>, <code>EXCEPT</code> combinent deux résultats de même forme. <b>Piège n°1</b> : <code>NOT IN</code> avec un NULL dans la liste ne renvoie jamais rien ; préférer <code>NOT EXISTS</code>.</p>
+<p class="sec">« Employés qui ne sont chef de personne » (chef_id contient un NULL, celui d'Alice) :</p>
+<div id="sbtn"></div><pre id="sq"></pre><div class="card" id="sres"></div>
+<div class="q" data-ans="1"><b>Q.</b> Quelle requête renvoie les services sans employé ?
+<div><button class="alt">… WHERE id NOT IN (SELECT service_id FROM employe)</button><button class="alt">… WHERE NOT EXISTS (SELECT 1 FROM employe e WHERE e.service_id = service.id)</button><button class="alt">… WHERE service.id &lt;&gt; employe.service_id</button></div>
+<div class="exp">Emma a service_id NULL : la première version renverrait 0 ligne. NOT EXISTS est robuste, et donne Compta. La troisième n'a même pas de FROM sur employe.</div></div>
+</section>
+
+<!-- 6 -->
+<section class="step card" data-t="DDL / DML">
+<h2>6. Créer, modifier et contraindre (DDL / DML)</h2>
+<p><code>CREATE TABLE</code> avec types et contraintes : <code>PRIMARY KEY</code> (unique + non null), <code>UNIQUE</code>, <code>NOT NULL</code>, <code>CHECK</code>, <code>FOREIGN KEY … REFERENCES</code> (la valeur doit exister dans la table parente ou être NULL), <code>DEFAULT</code>. <code>INSERT / UPDATE / DELETE</code> : sans <code>WHERE</code>, ils touchent toutes les lignes. Une clé étrangère bloque aussi la suppression du parent (sauf <code>ON DELETE CASCADE / SET NULL</code>). <code>ALTER TABLE</code> modifie la structure, <code>DROP</code> la supprime, <code>TRUNCATE</code> vide.</p>
+<pre>employe(id PRIMARY KEY, nom NOT NULL, salaire CHECK (salaire>0),
+        service_id REFERENCES service(id))</pre>
+<div id="dbtn"></div><div class="card" id="dres"></div>
+<div class="q" data-ans="2"><b>Q.</b> <code>UPDATE employe SET salaire = 0</code> (sans WHERE) fait quoi ?
+<div><button class="alt">Modifie la dernière ligne</button><button class="alt">Erreur de syntaxe</button><button class="alt">Tente de modifier toutes les lignes (ici refusé par le CHECK)</button></div>
+<div class="exp">Sans WHERE, toutes les lignes sont visées. Avec le CHECK salaire>0 ci-dessus, la requête est rejetée entière (atomique). Réflexe : écrire le WHERE d'abord, tester avec un SELECT.</div></div>
+</section>
+
+<script>
+const E=[[1,'Alice',3000,1,null],[2,'Bob',2500,1,1],[3,'Chloé',2000,2,1],[4,'David',null,2,3],[5,'Emma',2800,null,1]];
+const S=[[1,'Info'],[2,'RH'],[3,'Compta']];
+const $=id=>document.getElementById(id);
+function tbl(h,rows){return '<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+(x===null?'NULL':x)+'</td>').join('')+'</tr>').join('')+'</table>'}
+function sel(box,items,fn,first){box.innerHTML='';items.forEach((t,i)=>{const b=document.createElement('button');b.className='alt';b.textContent=typeof t=='string'?t:t[0];b.onclick=()=>{[...box.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');fn(i)};box.appendChild(b)});box.children[first||0].click()}
+// nav
+const steps=[...document.querySelectorAll('.step')];
+steps.forEach((s,i)=>{const b=document.createElement('button');b.className='alt';b.textContent=(i+1)+'. '+s.dataset.t;b.onclick=()=>show(i);$('nav').appendChild(b)});
+function show(i){steps.forEach((s,j)=>s.classList.toggle('show',i==j));[...$('nav').children].forEach((b,j)=>b.classList.toggle('on',i==j));location.hash='e'+(i+1);window.scrollTo(0,0)}
+// QCM
+document.querySelectorAll('.q').forEach(q=>{const a=+q.dataset.ans;const bs=q.querySelectorAll('button');bs.forEach((b,i)=>b.onclick=()=>{bs.forEach((x,j)=>{x.classList.remove('ok','ko','alt');x.classList.add(j==a?'ok':(j==i?'ko':'alt'))});q.querySelector('.exp').classList.add('show');b.blur()})});
+// 1
+const ORD=[['FROM / JOIN','Construit l\'ensemble de lignes de départ (produit, jointures). Ici : 5 lignes d\'employe.'],['WHERE','Filtre ligne par ligne. Pas d\'agrégat ici, pas d\'alias du SELECT.'],['GROUP BY','Regroupe les lignes restantes en paquets.'],['HAVING','Filtre les groupes, peut utiliser COUNT, AVG…'],['SELECT','Calcule les colonnes, les expressions et les alias.'],['DISTINCT','Supprime les doublons du résultat.'],['ORDER BY','Trie (peut utiliser les alias). NULL placé en premier ou dernier selon le SGBD.'],['LIMIT','Coupe le résultat : à utiliser avec ORDER BY pour que ce soit déterministe.']];
+sel($('ord'),ORD.map((o,i)=>(i+1)+'. '+o[0]),i=>$('ordinfo').innerHTML='<b>'+ORD[i][0]+'</b> : '+ORD[i][1]);
+// 2
+function J(t){let r=[];const m=(e,s)=>e[3]===s[0];
+ if(t==4){E.forEach(e=>S.forEach(s=>r.push([e[1],s[1]])));return r}
+ E.forEach(e=>{let f=false;S.forEach(s=>{if(m(e,s)){r.push([e[1],s[1]]);f=true}});if(!f&&(t==1||t==3))r.push([e[1],null])});
+ if(t==2||t==3)S.forEach(s=>{if(!E.some(e=>m(e,s)))r.push([null,s[1]])});return r}
+const JN=['INNER JOIN','LEFT JOIN','RIGHT JOIN','FULL JOIN','CROSS JOIN'];
+sel($('jbtn'),JN,i=>{const r=J(i);$('jres').innerHTML='<code>employe '+JN[i]+' service'+(i<4?' ON employe.service_id = service.id':'')+'</code> : '+r.length+' lignes'+tbl(['employe','service'],r)+(i==3?'<span class="sec">FULL JOIN n\'existe pas en MySQL (UNION de LEFT et RIGHT).</span>':'')});
+// 3
+const GO=['Sans filtre','WHERE salaire > 2200 (avant)','HAVING AVG(salaire) > 2500 (après)'];
+sel($('gbtn'),GO,i=>{let rows=E.filter(e=>i!=1||(e[2]!==null&&e[2]>2200));const g={};rows.forEach(e=>{const k=e[3];(g[k]=g[k]||[]).push(e)});
+ let out=Object.keys(g).map(k=>{const a=g[k],v=a.map(e=>e[2]).filter(x=>x!==null);return [k==='null'?null:+k,a.length,v.length,v.length?v.reduce((x,y)=>x+y)/v.length:null]});
+ if(i==2)out=out.filter(r=>r[3]!==null&&r[3]>2500);
+ $('gres').innerHTML='<b>'+GO[i]+'</b>'+tbl(['service_id','COUNT(*)','COUNT(salaire)','AVG(salaire)'],out)+(i==2?'<span class="sec">Le groupe RH (moyenne 2000) est retiré après calcul.</span>':'')+(i==1?'<span class="sec">Chloé, David sont retirés avant : RH disparaît, et Bob (2500) reste.</span>':'')});
+// 4
+const NE=[['NULL = NULL','UNKNOWN','Deux inconnus ne sont pas « égaux ». Utiliser IS NULL.'],['NULL IS NULL','TRUE','Le bon test.'],['5 > NULL','UNKNOWN','Toute comparaison avec NULL.'],['NULL + 1','NULL','Un calcul avec NULL donne NULL.'],['TRUE OR NULL','TRUE','Un côté TRUE suffit.'],['FALSE AND NULL','FALSE','Un côté FALSE suffit.'],['TRUE AND NULL','UNKNOWN','Ne tranche pas.'],['NOT (NULL)','UNKNOWN','La négation de l\'inconnu reste inconnue.'],['1 IN (1, NULL)','TRUE','Trouvé.'],['1 NOT IN (2, NULL)','UNKNOWN','Équivaut à 1&lt;&gt;2 AND 1&lt;&gt;NULL : TRUE AND UNKNOWN. Ligne rejetée.'],['COALESCE(NULL, 0)','0','Premier argument non NULL.']];
+sel($('nbtn'),NE.map(x=>x[0]),i=>{const r=NE[i];$('nres').innerHTML='<code>'+r[0].replace(/</g,'&lt;')+'</code> → <b class="'+(r[1]=='TRUE'||r[1]=='0'?'good':(r[1]=='FALSE'?'bad':''))+'">'+r[1]+'</b><br><span class="sec">'+r[2]+'</span>'});
+// 5
+const SQ=['NOT IN naïf','NOT IN + IS NOT NULL','NOT EXISTS'];
+const SC=['SELECT nom FROM employe\nWHERE id NOT IN (SELECT chef_id FROM employe);','SELECT nom FROM employe\nWHERE id NOT IN (SELECT chef_id FROM employe\n                 WHERE chef_id IS NOT NULL);','SELECT nom FROM employe e\nWHERE NOT EXISTS (SELECT 1 FROM employe x\n                  WHERE x.chef_id = e.id);'];
+sel($('sbtn'),SQ,i=>{$('sq').textContent=SC[i];$('sres').innerHTML=i==0?'<b class="bad">0 ligne</b> : la liste (NULL, 1, 1, 3, 1) contient NULL, donc <code>id NOT IN (…)</code> n\'est jamais TRUE.':'<b class="good">Bob, David, Emma</b> : les non-chefs (les chefs sont Alice (1) et Chloé (3)).'});
+// 6
+const DS=[['INSERT employe(id,nom) VALUES (1,\'Zoé\')','Refusé : clé primaire 1 déjà prise (violation d\'unicité).'],['INSERT employe(id,nom,service_id) VALUES (9,\'Zoé\',42)','Refusé : service 42 n\'existe pas (clé étrangère).'],['INSERT employe(id,nom,salaire) VALUES (9,NULL,1000)','Refusé : nom est NOT NULL.'],['INSERT employe(id,nom,service_id) VALUES (9,\'Zoé\',NULL)','Accepté : une clé étrangère peut être NULL, salaire NULL passe le CHECK (UNKNOWN n\'est pas une violation).'],['DELETE FROM service WHERE id=1','Refusé : des employés référencent ce service (sauf ON DELETE CASCADE / SET NULL).'],['DELETE FROM employe','Accepté : sans WHERE, supprime les 5 lignes. Réflexe : SELECT avant DELETE.']];
+sel($('dbtn'),DS.map((d,i)=>'Cas '+(i+1)),i=>{$('dres').innerHTML='<code>'+DS[i][0]+'</code><br>'+(DS[i][1].startsWith('Refusé')?'<b class="bad">✗ ':'<b class="good">✓ ')+DS[i][1].split(' : ')[0]+'</b> : '+DS[i][1].split(' : ').slice(1).join(' : ')});
+show(Math.max(0,Math.min(5,(parseInt((location.hash||'#e1').slice(2))||1)-1)));
+</script></body></html>
