@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CPXA : examen blanc chronométré</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#12151b;color:#e6e8ec;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:0 auto;padding:14px}
+a{color:#7aa2ff}
+nav.top{padding:8px 0;border-bottom:1px solid #2c3340;display:flex;gap:12px;flex-wrap:wrap}
+h1{font-size:1.6rem;margin:.6em 0 .2em}
+h2{font-size:1.1rem;color:#7aa2ff;margin:0 0 .4em}
+.sec{color:#9aa3b2}
+.card{background:#181c24;border:1px solid #2c3340;border-radius:10px;padding:14px;margin:14px 0}
+code{background:#0f1218;border:1px solid #2c3340;border-radius:5px;padding:1px 5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre{background:#0f1218;border:1px solid #2c3340;border-radius:8px;padding:10px;overflow:auto}
+pre code{border:0;padding:0}
+button{background:#7aa2ff;color:#0f1115;border:0;border-radius:6px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer;margin:3px 3px 3px 0}
+button.alt{background:#9aa3b2}
+input[type=number],input[type=text]{background:#0f1218;color:#e6e8ec;border:1px solid #2c3340;border-radius:6px;padding:6px;font:inherit;width:120px}
+.opt{display:block;padding:5px 8px;margin:3px 0;border:1px solid #2c3340;border-radius:6px}
+.opt.good{border-color:#3fb96b;background:rgba(63,185,107,.15)}
+.opt.bad{border-color:#ff6b5e;background:rgba(255,107,94,.15)}
+.timer{position:sticky;top:0;z-index:5;background:#181c24;border:1px solid #2c3340;border-radius:10px;padding:8px 12px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+#clock{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+#clock.low{color:#ff6b5e}
+.corr{margin-top:10px;border-top:1px solid #2c3340;padding-top:8px;display:none}
+.done .corr{display:block}
+.ok{color:#3fb96b;font-weight:700}.ko{color:#ff6b5e;font-weight:700}
+.pts{float:right;color:#9aa3b2;font-size:.9rem}
+table{border-collapse:collapse}td,th{border:1px solid #2c3340;padding:4px 9px}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#000}
+ .card,.timer,pre,code{background:#fff;color:#000;border-color:#888}
+ a,h2,.sec{color:#000}
+ button{display:none}
+ .corr{display:block}
+ .ok{color:#060}.ko{color:#900}
+}
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="index.html">← Sommaire</a><span class="sec">CPXA · examen blanc (version optimale)</span></nav>
+<h1>Examen blanc CPXA</h1>
+<div class="card">
+<p><b>Format reconstitué d'après les annales :</b> test en ligne sur Moodle, questions à cases à cocher (plusieurs réponses possibles, bonnes réponses partiellement créditées, cases fausses pénalisées), choix unique et réponses numériques courtes. Treize questions, <b>20 points</b>, <b>75 minutes</b> (la durée du créneau prévu : 17:45 à 19:00). Documents autorisés : inconnus, travaille sans rien.</p>
+<p class="sec">Barème des cases à cocher : points × max(0, (bonnes cochées − fausses cochées) / nombre de bonnes). Choix unique et numérique : tout ou rien. Les questions sont originales, dans le style des annales. Clique sur « Démarrer » pour lancer le minuteur ; la correction justifiée s'affiche quand tu termines (ou quand le temps est écoulé).</p>
+</div>
+<div class="timer"><span>Temps restant : <span id="clock">75:00</span></span><span><button id="start">Démarrer</button><button class="alt" id="finish">Terminer et corriger</button></span></div>
+<div id="score" class="card" style="display:none"></div>
+<div id="qs"></div>
+<p class="sec">Ensuite : <a href="express.html">fiche express</a>. Pour revoir une méthode : <a href="fiche.html">fiche ciblée</a>.</p>
+</main>
+<script>
+const Q=[
+{p:1.5,t:'num',q:'<pre><code>for (int i = 2; i &lt;= N; ++i)\n  for (int j = 1; j &lt;= i + 1; ++j)\n    puts("x");</code></pre>Pour N ≥ 2, le nombre d\'affichages est de la forme (N+a)(N+b)/2. Saisir le produit a×b.',ans:-4,
+ e:'Pour chaque i, il y a i+1 tours. Somme pour i=2..N de (i+1) = somme de 3 à N+1 = (N+1)(N+2)/2 − (1+2) = (N²+3N+2−6)/2 = (N²+3N−4)/2 = (N+4)(N−1)/2. Donc a=4, b=−1, a×b = −4. Contrôle : N=2 donne 3 tours, et (6×1)/2 = 3.'},
+{p:1,t:'num',q:'Combien de mots binaires de longueur 10 contiennent au plus 3 bits à 1 ?',ans:176,
+ e:'On compte par nombre de 1 : C(10,0)+C(10,1)+C(10,2)+C(10,3) = 1+10+45+120 = 176.'},
+{p:1.5,t:'multi',q:'Pour tout entier n ≥ 1, quelles propositions sont vraies ?',o:['⌊log₂ n⌋ ≤ log₂ n ≤ ⌈log₂ n⌉','log₂(2n) = log₂ n + 1','⌈log₂ n⌉ = ⌊log₂ n⌋','log₂(n)·log₂(n+1) = log₂(n(n+1))','log₂(n²) = 2·log₂ n','⌊log₂(3n)⌋ ≥ ⌊log₂ n⌋ + 1','⌊log₂(n+1)⌋ ≤ ⌊log₂ n⌋','log₂ n ≤ log₁₀ n'],a:[0,1,4,5],
+ e:'Vraies : l\'encadrement par partie entière ; log₂(2n)=log₂n+1 ; log₂(n²)=2log₂n ; et ⌊log₂(3n)⌋ ≥ ⌊log₂(2n)⌋ = ⌊log₂n⌋+1 car 3n ≥ 2n. Fausses : ⌈ ⌉ = ⌊ ⌋ échoue pour n=3 (2 contre 1) ; le produit de deux logs n\'est pas le log du produit (c\'est la somme) ; ⌊log₂(n+1)⌋ ≤ ⌊log₂ n⌋ échoue pour n=3 (2 contre 1) ; log₂ n est plus grand que log₁₀ n dès que n>1.'},
+{p:1.5,t:'multi',q:'Arbre binaire (au plus 2 fils par nœud) de hauteur h (un seul nœud : h=0) et de n nœuds. Quelles propositions sont toujours vraies ?',o:['n ≤ 2^(h+1) − 1','n < 2^(h+1)','⌈log₂(n+1)⌉ − 1 ≤ h','n = 2^(h+1) − 1','⌊log₂ n⌋ + 1 ≤ h','n ≤ 2^h − 1','⌊log₂ n⌋ ≤ h'],a:[0,1,2,6],
+ e:'Maximum : 1+2+…+2^h = 2^(h+1)−1, d\'où n ≤ 2^(h+1)−1 < 2^(h+1). En isolant h : log₂(n+1) ≤ h+1, arrondi par le haut car h est entier. De n < 2^(h+1) on tire log₂ n < h+1 donc ⌊log₂ n⌋ ≤ h. Fausses : l\'égalité (seulement arbre complet) ; ⌊log₂ n⌋+1 ≤ h échoue avec n=1, h=0 ; n ≤ 2^h−1 échoue avec n=1, h=0.'},
+{p:2,t:'multi',q:'Quelles récurrences (avec T(1)=1) ont pour solution T(n) = Θ(n²) ?',o:['T(n)=4T(n/2)+Θ(n)','T(n)=4T(n/2)+Θ(n²)','T(n)=2T(n/2)+Θ(n²)','T(n)=3T(n/2)+Θ(n²)','T(n)=9T(n/3)+Θ(n)','T(n)=T(n−1)+n','T(n)=8T(n/2)+Θ(n)','T(n)=2T(n/2)+Θ(n log n)'],a:[0,2,3,4,5],
+ e:'A : c=log₂4=2 et f=n est plus petit, cas 1, Θ(n²). B : f=n²=nᶜ, cas 2, Θ(n² log n), donc faux. C : c=1 &lt; 2, cas 3 avec régularité 2(n/2)²=n²/2 ≤ ½n², Θ(n²). D : c=log₂3≈1,58 &lt; 2, cas 3 (régularité 3/4), Θ(n²). E : c=2, f=n plus petit, Θ(n²). F : somme 1+2+…+n = n(n+1)/2, Θ(n²). G : c=3, Θ(n³). H : c=1, f=n log n hors théorème, Θ(n log² n).'},
+{p:1.5,t:'single',q:'Quelle est la solution de T(n) = 2T(n/2) + Θ(n log n) ?',o:['Θ(n log n)','Θ(n log² n)','Θ(n²)','Θ(n)'],a:[1],
+ e:'c = log₂2 = 1 et f(n) = n log n = nᶜ·log n : ni cas 1 ni cas 2 ni cas 3, le théorème général ne s\'applique pas. Par niveaux : chaque niveau coûte à peu près n log(n/2^k), la somme sur log n niveaux vaut Θ(n log² n).'},
+{p:2,t:'multi',q:'Quelles récurrences (avec des cas de base constants) ont pour solution T(n) = Θ(n) ?',o:['T(n)=T(n/2)+T(n/3)+n','T(n)=2T(n/2)+n','T(n)=T(n/3)+T(n/3)+n','T(n)=T(n/2)+T(n/4)+n²','T(n)=T(n/2)+T(n/4)+T(n/8)+n','T(n)=T(n/2)+T(n/3)+T(n/4)+n'],a:[0,2,4],
+ e:'On additionne les fractions : 1/2+1/3 = 5/6 &lt; 1 (vrai), 2/3 &lt; 1 (vrai), 1/2+1/4+1/8 = 7/8 &lt; 1 (vrai) : la racine domine, Θ(n), avec preuve par récurrence T(n) ≤ cn. B vaut exactement 1 : Θ(n log n). D a f=n² : Θ(n²). F : 1/2+1/3+1/4 = 13/12 &gt; 1, les feuilles dominent, la solution est plus que linéaire.'},
+{p:1.5,t:'num',q:'T(n) = T(n−1) + T(n−2) + Θ(1) a pour solution Θ(((a+√b)/c)ⁿ). Saisir a+b+c.',ans:8,
+ e:'Équation caractéristique x² = x + 1, plus grande racine x = (1+√5)/2 (le nombre d\'or). Donc a=1, b=5, c=2 et a+b+c = 8. Le terme Θ(1) ne change pas la croissance exponentielle.'},
+{p:1.5,t:'single',q:'<pre><code>def g(n):\n    if n == 0:\n        return\n    g(n-1)\n    print("x")\n    g(n-1)\n    print("y")</code></pre>Combien d\'appels à print pour g(n), n ≥ 0 ?',o:['2ⁿ − 1','2ⁿ⁺¹ − 2','2n','n²','2ⁿ'],a:[1],
+ e:'P(0)=0 et P(n)=2P(n−1)+2. P(1)=2, P(2)=6, P(3)=14 : on reconnaît 2ⁿ⁺¹−2. Vérification par récurrence : 2(2ⁿ−2)+2 = 2ⁿ⁺¹−2. (2ⁿ−1 serait le cas d\'un seul print par appel, comme Hanoï.)'},
+{p:1.5,t:'multi',q:'On vient d\'exécuter QuickSelect sur un tableau A[1..n] non trié pour trouver le rang k. Quelles affirmations sont justes ?',o:['A n\'est pas forcément trié','La valeur de rang k est en A[k]','Une requête sur un autre rang peut exploiter la nouvelle organisation de A','Au pire, QuickSelect (pivot quelconque) coûte Θ(n²)','A est forcément trié','La valeur de rang k est en A[1]','Une moitié de A est triée'],a:[0,1,2,3],
+ e:'Le dernier partitionnement met la valeur de rang k à sa place finale, avec les plus petites avant et les plus grandes après, sans les trier. Cette organisation réduit le travail pour une autre requête. Avec un pivot malchanceux (déjà trié, premier élément) on retombe sur Θ(n²) ; en moyenne Θ(n), et LinearSelect garantit Θ(n).'},
+{p:2,t:'text',q:'Tas max stocké dans le tableau [10, 8, 9, 5, 7, 6, 3, 1, 2]. On supprime successivement ses deux plus grandes valeurs. Saisir le contenu du tableau, chiffres collés dans l\'ordre (par exemple 54321).',ans:'8765123',
+ e:'Suppression 1 : le dernier élément (2) va à la racine : [2,8,9,5,7,6,3,1]. Il descend : échange avec 9 (plus grand fils) → [9,8,2,5,7,6,3,1], puis avec 6 → [9,8,6,5,7,2,3,1]. Suppression 2 : le dernier (1) va à la racine : [1,8,6,5,7,2,3]. Échange avec 8 → [8,1,6,5,7,2,3], puis avec 7 → [8,7,6,5,1,2,3]. Réponse 8765123.'},
+{p:1,t:'num',q:'Lâcher d\'œufs : avec N=2 œufs et H=15 étages, quel est le nombre minimal de lâchers dans le pire cas (stratégie optimale) ?',ans:5,
+ e:'Avec 2 œufs et k lâchers on couvre k(k+1)/2 étages (on lâche d\'abord à k, puis k+(k−1), etc.). Pour k=5 : 15 ≥ 15 ; pour k=4 : 10 &lt; 15. Donc 5. Le tableau de programmation dynamique donne W(2,15)=5.'},
+{p:1.5,t:'multi',q:'On remplit le tableau W(n,h), 1 ≤ n ≤ N, 0 ≤ h ≤ H, avec W(n,h) = 1 + min sur x∈[1,h] de max(W(n−1,x−1), W(n,h−x)). Quelles complexités sont correctes pour ce remplissage ?',o:['Θ(N·H²)','O(N·H²)','O(N²·H²)','Θ(N·H)','Θ(N²·H)','Θ(N+H)'],a:[0,1,2],
+ e:'Il y a N·H cases et chacune demande un minimum sur jusqu\'à H valeurs de x : Θ(N·H²). Cette borne exacte est aussi O(N·H²) et O(N²·H²) (bornes plus larges). Les autres sont trop petites ou ne correspondent pas à la structure.'}
+];
+const $=id=>document.getElementById(id);
+let state='idle',left=75*60,tm=null,total=Q.reduce((s,q)=>s+q.p,0);
+const qs=$('qs');
+Q.forEach((q,i)=>{
+ let inner=`<h2>Question ${i+1} <span class="pts">${q.p} pt${q.p>1?'s':''}</span></h2><div>${q.q}</div>`;
+ if(q.t=='multi'||q.t=='single')inner+=q.o.map((o,k)=>`<label class="opt"><input type="${q.t=='multi'?'checkbox':'radio'}" name="q${i}" value="${k}"> ${o}${q.t=='multi'&&0?'':''}</label>`).join('')+(q.t=='multi'?'<div class="sec">Plusieurs réponses possibles.</div>':'');
+ else inner+=`<input type="${q.t=='num'?'number':'text'}" id="in${i}" aria-label="Réponse question ${i+1}">`;
+ inner+=`<div class="corr" id="c${i}"></div>`;
+ const d=document.createElement('section');d.className='card';d.id='q'+i;d.innerHTML=inner;qs.appendChild(d);
+});
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function tick(){left--;$('clock').textContent=fmt(Math.max(left,0));$('clock').className=left<600?'low':'';if(left<=0)finish();}
+$('start').onclick=()=>{if(state!='idle')return;state='run';tm=setInterval(tick,1000);$('start').textContent='En cours…';};
+function finish(){
+ if(state=='done')return;state='done';clearInterval(tm);
+ let sc=0;
+ Q.forEach((q,i)=>{
+  const card=$('q'+i);card.classList.add('done');let got=0,ok=false,msg='';
+  if(q.t=='multi'||q.t=='single'){
+   const ins=[...card.querySelectorAll('input')];let R=0,W=0;
+   ins.forEach((inp,k)=>{const should=q.a.includes(k);
+    if(inp.checked){should?R++:W++;}
+    inp.parentNode.classList.add(should?'good':(inp.checked?'bad':'x'));inp.disabled=true;});
+   if(q.t=='single'){ok=R==1&&W==0;got=ok?q.p:0;}else{got=q.p*Math.max(0,(R-W)/q.a.length);ok=R==q.a.length&&W==0;}
+   msg=`Bonnes réponses en vert, cases fausses cochées en rouge. Cochées justes : ${R}, cochées fausses : ${W}, bonnes à trouver : ${q.a.length}.`;
+  }else{
+   const v=$('in'+i).value.trim();ok=(q.t=='num')?(v!==''&&Number(v)===q.ans):(v===q.ans);got=ok?q.p:0;$('in'+i).disabled=true;
+   msg=`Ta réponse : ${v||'(vide)'}. Réponse attendue : <b>${q.ans}</b>.`;
+  }
+  sc+=got;
+  $('c'+i).innerHTML=`<p>${ok?'<span class="ok">✓ Juste.</span>':'<span class="ko">✗ '+(got>0?'Partiel.':'Faux.')+'</span>'} ${got.toFixed(2).replace(/\.?0+$/,'')} / ${q.p} pt. ${msg}</p><p><b>Correction :</b> ${q.e}</p>`;
+ });
+ const sc2=Math.round(sc*100)/100;const el=$('score');el.style.display='block';
+ el.innerHTML=`<h2>Résultat : ${sc2} / ${total}</h2><p>${sc2>=12?'Solide.':(sc2>=6?'Au-dessus du seuil de 6/20 : repasse sur les questions ratées dans la fiche ciblée.':'Sous le seuil de 6/20 : reprends les étapes 1 à 4 du cours interactif, puis refais ce test.')} Temps utilisé : ${fmt(75*60-Math.max(left,0))}. Descends pour lire la correction justifiée de chaque question.</p>`;
+ el.scrollIntoView({behavior:'smooth'});$('start').textContent='Terminé';
+}
+$('finish').onclick=finish;
+</script>
+</body>
+</html>

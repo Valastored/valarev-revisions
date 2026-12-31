@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CPXA : cours interactif</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#12151b;color:#e6e8ec;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:14px}
+a{color:#7aa2ff}
+nav.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid #2c3340}
+h1{font-size:1.6rem;margin:.6em 0 .2em}
+h2{font-size:1.3rem;margin:0 0 .4em;color:#7aa2ff}
+h3{font-size:1.05rem;margin:.8em 0 .3em}
+.sec{color:#9aa3b2}
+.card{background:#181c24;border:1px solid #2c3340;border-radius:10px;padding:14px;margin:16px 0}
+.step{scroll-margin-top:10px}
+.tag{display:inline-block;border:1px solid #2c3340;border-radius:99px;padding:1px 10px;font-size:.82rem;color:#9aa3b2;margin-right:6px}
+code{background:#0f1218;border:1px solid #2c3340;border-radius:5px;padding:1px 5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre{background:#0f1218;border:1px solid #2c3340;border-radius:8px;padding:10px;overflow:auto;font-size:.9rem}
+pre code{border:0;padding:0}
+button{background:#7aa2ff;color:#0f1115;border:0;border-radius:6px;padding:8px 13px;font:inherit;font-weight:600;cursor:pointer;margin:3px 3px 3px 0}
+button.alt{background:#9aa3b2}
+select,input[type=number]{background:#0f1218;color:#e6e8ec;border:1px solid #2c3340;border-radius:6px;padding:6px;font:inherit}
+input[type=range]{width:min(320px,100%);accent-color:#7aa2ff}
+.lab{display:block;margin:6px 0}
+.widget{background:#0f1218;border:1px dashed #2c3340;border-radius:8px;padding:10px;margin:10px 0}
+.out{font-weight:600}
+.qcm{border-top:1px solid #2c3340;margin-top:12px;padding-top:10px}
+.qcm label{display:block;padding:5px 8px;margin:3px 0;border:1px solid #2c3340;border-radius:6px;cursor:pointer}
+.qcm label.good{border-color:#3fb96b;background:rgba(63,185,107,.15)}
+.qcm label.bad{border-color:#ff6b5e;background:rgba(255,107,94,.15)}
+.fb{margin-top:8px}
+.ok{color:#3fb96b;font-weight:700}.ko{color:#ff6b5e;font-weight:700}
+table{border-collapse:collapse;margin:8px 0}
+td,th{border:1px solid #2c3340;padding:4px 9px;text-align:center}
+.hl{background:rgba(122,162,255,.25)}
+svg{max-width:100%;height:auto}
+.bx{fill:#181c24;stroke:#7aa2ff}.tx{fill:#e6e8ec}.tx2{fill:#9aa3b2}.ln{stroke:#9aa3b2;fill:none}.acc{fill:#7aa2ff}.gd{fill:#3fb96b}.bd{fill:#ff6b5e}
+.prog{position:sticky;top:0;background:#12151b;padding:6px 0;z-index:2;border-bottom:1px solid #2c3340;font-size:.9rem}
+@media print{
+ :root{color-scheme:light}
+ body,.prog{background:#fff;color:#000}
+ .card,.widget,pre,code{background:#fff;color:#000;border-color:#888}
+ a,h2,.sec,.tag{color:#000}
+ button,.noprint,.prog{display:none}
+ .tx,.tx2{fill:#000}.bx{fill:#fff;stroke:#000}.ln{stroke:#000}.acc{fill:#555}.gd{fill:#2a7}.bd{fill:#c33}
+ .ok{color:#060}.ko{color:#900}
+}
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="index.html">← Sommaire</a><span class="sec">CPXA · cours interactif (version optimale)</span></nav>
+<h1>Cours interactif : les 7 notions rentables</h1>
+<p class="sec">Chaque étape : l'idée, un schéma à manipuler, un mini-QCM corrigé. Tout est choisi d'après ce qui tombe dans les annales (QCM Moodle sur complexité, récurrences, code à analyser, sélection, tas, programmation dynamique).</p>
+<div class="prog" id="prog">Mini-QCM réussis : 0 / 7</div>
+
+<!-- ÉTAPE 1 -->
+<section class="card step" id="e1">
+<span class="tag">Étape 1/7</span><span class="tag">méthode à dérouler</span>
+<h2>Compter les passages dans des boucles imbriquées</h2>
+<p>Question classique : « le nombre de fois que <code>puts("x")</code> est affiché vaut (N+a)(N+b)/2, donnez a×b ». Méthode : (1) pour chaque valeur de <code>i</code>, compter le nombre de tours de la boucle intérieure ; (2) sommer sur <code>i</code> ; (3) développer et factoriser. Sommes à connaître : 1+2+…+m = m(m+1)/2 ; 1+q+…+q<sup>n</sup> = (q<sup>n+1</sup>−1)/(q−1) ; somme de a à b = (nombre de termes)×(a+b)/2.</p>
+<p>Pièges : bornes strictes ou larges (<code>&lt;</code> contre <code>&lt;=</code>), pas de 2 (on passe par ⌊n/2⌋), boucle qui descend (<code>--j</code>) : on compte les valeurs entre le départ et l'arrêt. Toujours tester avec une petite valeur de N.</p>
+<div class="widget">
+<label class="lab">Boucle :
+<select id="l1v">
+<option value="0">for i=3..N : for j=3..i+2</option>
+<option value="1">for i=4..n pas 2 : for j=i..1 (j--)</option>
+<option value="2">for i=3..N-1 : for j=i+2 tant que j-3&gt;0 (j--)</option>
+</select></label>
+<label class="lab">N = <span id="l1n">8</span><br><input type="range" id="l1r" min="5" max="14" value="8"></label>
+<svg id="l1s" viewBox="0 0 560 200" role="img" aria-label="Lignes de points : une ligne par valeur de i"></svg>
+<div class="out" id="l1o"></div>
+</div>
+<div class="qcm" id="q1"></div>
+</section>
+
+<!-- ÉTAPE 2 -->
+<section class="card step" id="e2">
+<span class="tag">Étape 2/7</span><span class="tag">par cœur</span>
+<h2>Logarithmes, parties entières et arbres</h2>
+<p>Par cœur : log(ab)=log a+log b ; log(2n)=log n+1 ; log(n²)=2 log n ; log<sub>b</sub> a = ln a / ln b. ⌊x⌋ ≤ x ≤ ⌈x⌉. Pour n entier : n &lt; ⌈x⌉ ⇔ n &lt; x, et n ≤ ⌊x⌋ ⇔ n ≤ x. Le log ne se « multiplie » pas : log a · log b ≠ log(ab).</p>
+<p>Arbre à au plus k fils, de hauteur h (un seul nœud : h=0) : le nombre de nœuds est au plus 1+k+…+k<sup>h</sup> = (k<sup>h+1</sup>−1)/(k−1). Pour k=3 : n ≤ (3<sup>h+1</sup>−1)/2, donc h ≥ ⌈log<sub>3</sub>(2n+1)⌉−1. Test éclair : n=1 donne h=0.</p>
+<div class="widget">
+<label class="lab">Hauteur h = <span id="t2h">2</span><br><input type="range" id="t2r" min="0" max="3" value="2"></label>
+<svg id="t2s" viewBox="0 0 560 230" role="img" aria-label="Arbre ternaire complet"></svg>
+<div class="out" id="t2o"></div>
+<label class="lab">Nombre de nœuds n : <input type="number" id="t2n" min="1" max="500" value="40" style="width:90px"> → hauteur minimale : <span class="out" id="t2m"></span></label>
+</div>
+<div class="qcm" id="q2"></div>
+</section>
+
+<!-- ÉTAPE 3 -->
+<section class="card step" id="e3">
+<span class="tag">Étape 3/7</span><span class="tag">méthode à dérouler</span>
+<h2>Le théorème général (master theorem)</h2>
+<p>Pour T(n) = a·T(n/b) + f(n), avec a ≥ 1 et b &gt; 1, calculer <code>c = log_b a</code> puis comparer f(n) à n<sup>c</sup> : (1) f nettement plus petit (n<sup>c−ε</sup>) : T = Θ(n<sup>c</sup>) ; (2) f du même ordre : T = Θ(n<sup>c</sup> log n) ; (3) f nettement plus grand (n<sup>c+ε</sup>) <b>et</b> condition de régularité a·f(n/b) ≤ k·f(n) avec k&lt;1 : T = Θ(f). Les ⌊ ⌋ et le « +O(1) » dans n/b ne changent rien.</p>
+<p>Piège numéro 1 : f(n) = n<sup>c</sup>·log n. Il n'est « ni plus petit ni égal » (l'écart n'est pas polynomial) : le théorème ne s'applique pas, et la réponse est Θ(n<sup>c</sup> log² n). Piège numéro 2 : les cases « compatibles » acceptent aussi les bornes plus larges (voir étape 5).</p>
+<div class="widget">
+<label class="lab">a = <select id="m3a"></select> &nbsp; b = <select id="m3b"></select></label>
+<label class="lab">f(n) = Θ(n<sup>d</sup> · (log n)<sup>e</sup>) &nbsp; d = <select id="m3d"></select> &nbsp; e = <select id="m3e"><option>0</option><option>1</option></select></label>
+<svg id="m3s" viewBox="0 0 560 120" role="img" aria-label="Comparaison des exposants"></svg>
+<div class="out" id="m3o"></div>
+</div>
+<div class="qcm" id="q3"></div>
+</section>
+
+<!-- ÉTAPE 4 -->
+<section class="card step" id="e4">
+<span class="tag">Étape 4/7</span><span class="tag">méthode à dérouler</span>
+<h2>Récurrences hors théorème général</h2>
+<p>Trois outils. (a) Somme par niveaux de l'arbre d'appels : si la somme des tailles des sous-problèmes vaut r·n au niveau suivant, avec r &lt; 1 la racine domine (Θ(n)), avec r = 1 chaque niveau coûte pareil (Θ(n log n)), avec r &gt; 1 les feuilles dominent. Exemple d'annale : T(n)=T(n/2)+T(n/4)+n, r = 3/4, donc Θ(n), à prouver par récurrence (T(n) ≤ cn, on trouve c ≥ 4). (b) Pas « diviser » mais « soustraire » : T(n)=T(n−1)+n donne Θ(n²) ; T(n)=2T(n−1)+1 donne Θ(2<sup>n</sup>) (Hanoï : 2<sup>n</sup>−1 affichages). (c) Récurrence linéaire d'ordre 2 : T(n)=αT(n−1)+βT(n−2)+Θ(1) donne Θ(x<sup>n</sup>) où x est la plus grande racine de x²=αx+β, soit x = (α+√(α²+4β))/2.</p>
+<div class="widget">
+<label class="lab">Arbre d'appels :
+<select id="r4p">
+<option value="1">T(n)=2T(n/2)+n (r = 1)</option>
+<option value="0.75" selected>T(n)=T(n/2)+T(n/4)+n (r = 3/4)</option>
+<option value="0.8333">T(n)=T(n/2)+T(n/3)+n (r = 5/6)</option>
+<option value="1.5">T(n)=3T(n/2)+n (r = 3/2)</option>
+</select></label>
+<svg id="r4s" viewBox="0 0 560 150" role="img" aria-label="Coût par niveau"></svg>
+<div class="out" id="r4o"></div>
+<hr style="border-color:#2c3340">
+<label class="lab">Récurrence linéaire : T(n) = <input type="number" id="r4a" value="3" style="width:60px">·T(n−1) + <input type="number" id="r4b" value="2" style="width:60px">·T(n−2) + Θ(1)</label>
+<div class="out" id="r4c"></div>
+</div>
+<div class="qcm" id="q4"></div>
+</section>
+
+<!-- ÉTAPE 5 -->
+<section class="card step" id="e5">
+<span class="tag">Étape 5/7</span><span class="tag">piège classique</span>
+<h2>O, Θ, Ω et lecture de code</h2>
+<p>Ordre à connaître : 1 ≺ log n ≺ (log n)² ≺ √n ≺ n ≺ n log n ≺ n² ≺ n³ ≺ 2<sup>n</sup> ≺ n! ≺ n<sup>n</sup>. Si T = Θ(g), alors T est aussi O de toute fonction plus grande que g, et Ω de toute fonction plus petite. Les QCM demandent souvent « cochez toutes les réponses correctes » : on coche la borne exacte <b>et</b> toutes les O plus larges. Une affirmation Θ(1) ou Θ(n!) fausse ne devient pas juste parce qu'elle est « plausible ».</p>
+<p>Lecture de code. Tri à bulles : l'échange en dernière ligne s'exécute entre 0 fois (tableau trié) et n(n−1)/2 fois (trié à l'envers). Retour sur trace (n reines) : le nombre d'appels est O(n!) et donc O(nⁿ), jamais Θ(1) ni polynomial ; <code>is_safe</code> parcourt au plus 3 lignes ou diagonales de longueur ≤ n, donc Θ(n) dans les corrections. Récursion à 2 appels qui affiche une fois par appel : P(n)=2P(n−1)+1 donne 2<sup>n</sup>−1.</p>
+<div class="widget">
+<label class="lab">n = <span id="g5n">20</span><br><input type="range" id="g5r" min="2" max="100" value="20"></label>
+<div id="g5t"></div>
+</div>
+<div class="qcm" id="q5"></div>
+</section>
+
+<!-- ÉTAPE 6 -->
+<section class="card step" id="e6">
+<span class="tag">Étape 6/7</span><span class="tag">par cœur + méthode</span>
+<h2>Tas, QuickSelect et diviser pour régner</h2>
+<p><b>Tas max</b> (tableau, fils de i en 2i+1 et 2i+2 en base 0) : supprimer le max = mettre le <i>dernier</i> élément à la racine puis le faire descendre en l'échangeant avec son <i>plus grand</i> fils tant qu'il est plus petit. Coût Θ(log n). Question d'annale : donner le tableau après 3 suppressions. <b>QuickSelect</b> : on partitionne autour d'un pivot et on ne continue que du côté du rang k. En moyenne Θ(n), au pire Θ(n²) ; LinearSelect (médiane des médianes) garantit Θ(n). Après l'appel, la valeur de rang k est à la case k, les plus petits sont à gauche et les plus grands à droite, mais le tableau n'est pas trié, et on peut réutiliser cette organisation pour une autre requête. <b>Strassen</b> : 7 produits récursifs de taille n/2 et 10 additions : A(n)=7A(n/2)+10, T = Θ(n<sup>log₂7</sup>) ≈ n<sup>2,81</sup>, ce qui est O(n³).</p>
+<div class="widget">
+<div class="out">Tas max, suppressions successives du plus grand élément</div>
+<div id="h6a" style="font-family:ui-monospace,monospace"></div>
+<svg id="h6s" viewBox="0 0 560 170" role="img" aria-label="Tas sous forme d'arbre"></svg>
+<button id="h6b">Supprimer le max</button><button class="alt" id="h6r">Réinitialiser</button>
+<div id="h6o" class="sec"></div>
+<hr style="border-color:#2c3340">
+<div class="out">Partition de QuickSelect (pivot = premier élément) sur [7,2,9,4,6,1,8,5]</div>
+<label class="lab">Rang cherché k = <input type="number" id="p6k" min="1" max="8" value="3" style="width:60px"></label>
+<div id="p6o"></div>
+</div>
+<div class="qcm" id="q6"></div>
+</section>
+
+<!-- ÉTAPE 7 -->
+<section class="card step" id="e7">
+<span class="tag">Étape 7/7</span><span class="tag">méthode à dérouler</span>
+<h2>Programmation dynamique (l'exemple des œufs)</h2>
+<p>Méthode : (1) définir l'état (ici W(n,h) = lâchers nécessaires au pire avec n œufs et h étages à tester) ; (2) écrire la relation de récurrence et les cas de base ; (3) remplir le tableau dans un ordre qui respecte les dépendances ; (4) compter le coût = nombre de cases × coût d'une case. Pour les œufs : W(n,0)=0, W(0,h)=∞, W(1,h)=h, et W(n,h) = 1 + min sur x de max(W(n−1,x−1), W(n,h−x)) (œuf cassé : on descend avec un œuf de moins ; œuf intact : on monte). N·H cases, chacune en O(H) : Θ(N·H²). Stratégies à connaître avec 2 œufs : pas de √H puis linéaire, Θ(√H) lâchers ; pas décroissants h₁ = ⌈(−1+√(1+8H))/2⌉, aussi Θ(√H). Avec 1 œuf : Θ(H). Même esprit pour la chaîne de multiplications de matrices, le rendu de monnaie, la distance de Levenshtein et le sac à dos (pseudo-polynomial : polynomial en la valeur de la capacité, pas en sa taille en bits).</p>
+<div class="widget">
+<label class="lab">N œufs = <select id="d7n"><option>1</option><option>2</option><option selected>3</option><option>4</option></select> &nbsp; H étages = <select id="d7h"></select></label>
+<div id="d7t"></div>
+<div class="out" id="d7o"></div>
+</div>
+<div class="qcm" id="q7"></div>
+</section>
+
+<p class="sec">Suite conseillée : <a href="fiche.html">fiche ciblée</a>, puis <a href="examen-blanc.html">examen blanc</a>, puis <a href="express.html">fiche express</a>.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function T(x,y,s,cls,anchor){return `<text x="${x}" y="${y}" class="${cls||'tx'}" font-size="13" text-anchor="${anchor||'start'}">${s}</text>`}
+
+/* ---------- moteur de mini-QCM ---------- */
+let done=0;
+function qcm(id,d){
+ const el=$(id);const multi=d.a.length>1||d.multi;
+ el.innerHTML=`<p><b>Mini-QCM.</b> ${d.q}${multi?' <span class="sec">(plusieurs réponses possibles)</span>':''}</p>`+
+ d.o.map((t,i)=>`<label><input type="${multi?'checkbox':'radio'}" name="${id}" value="${i}"> ${t}</label>`).join('')+
+ `<button>Vérifier</button><div class="fb" aria-live="polite"></div>`;
+ let counted=false;
+ el.querySelector('button').onclick=()=>{
+  const ins=[...el.querySelectorAll('input')];
+  let allOk=true;
+  ins.forEach((inp,i)=>{
+   const should=d.a.includes(i),got=inp.checked;
+   if(should!==got)allOk=false;
+   inp.parentNode.className=should?'good':(got?'bad':'');
+  });
+  el.querySelector('.fb').innerHTML=(allOk?'<span class="ok">✓ Juste.</span> ':'<span class="ko">✗ Pas tout à fait.</span> Les bonnes réponses sont surlignées en vert. ')+d.e;
+  if(allOk&&!counted){counted=true;done++;$('prog').textContent='Mini-QCM réussis : '+done+' / 7';}
+ };
+}
+
+/* ---------- Étape 1 ---------- */
+function loop1(v,N){ // retourne tableau des nombres de tours par i
+ const rows=[];
+ if(v==0){for(let i=3;i<=N;i++){let c=0;for(let j=3;j<i+3;j++)c++;rows.push([i,c]);}}
+ if(v==1){for(let i=4;i<=N;i+=2){let c=0;for(let j=i;j>0;j--)c++;rows.push([i,c]);}}
+ if(v==2){for(let i=3;i<N;i++){let c=0;for(let j=i+2;j-3>0;j--)c++;rows.push([i,c]);}}
+ return rows;
+}
+function draw1(){
+ const v=+$('l1v').value,N=+$('l1r').value;$('l1n').textContent=N;
+ const rows=loop1(v,N);let tot=0,s='',mx=Math.max(1,...rows.map(r=>r[1]));
+ rows.forEach((r,k)=>{tot+=r[1];const y=14+k*16;s+=T(4,y+4,'i='+r[0],'tx2');
+  const w=Math.min(14,440/mx);
+  for(let j=0;j<r[1];j++)s+=`<circle cx="${60+j*w+5}" cy="${y}" r="${Math.min(5,w/2-1)}" class="acc"/>`;});
+ $('l1s').setAttribute('viewBox',`0 0 560 ${Math.max(60,rows.length*16+20)}`);$('l1s').innerHTML=s;
+ let f;
+ if(v==0)f=(N+3)*(N-2)/2; if(v==1){const M=Math.floor(N/2);f=(M+2)*(M-1);} if(v==2)f=N*(N-3)/2;
+ const txt=['(N+3)(N−2)/2 → a×b = −6','(⌊n/2⌋+2)(⌊n/2⌋−1) → a×b = −2','N(N−3)/2 → a×b = 0'][v];
+ $('l1o').innerHTML=`Compte simulé : ${tot}. Formule : ${txt} = ${f}. ${tot===f?'<span class="ok">✓ concordance</span>':'<span class="ko">✗ hors domaine de la formule (N trop petit)</span>'}`;
+}
+$('l1v').onchange=$('l1r').oninput=draw1;draw1();
+qcm('q1',{q:'for (i=2; i&lt;=N; ++i) for (j=1; j&lt;=i+1; ++j) puts("x"); — le nombre d\'affichages vaut (N+a)(N+b)/2. Que vaut a×b ?',
+ o:['−4','−3','4','0'],a:[0],e:'Pour chaque i il y a i+1 tours. Somme de i=2 à N de (i+1) = somme de 3 à N+1 = (N+1)(N+2)/2 − 3 = (N²+3N−4)/2 = (N+4)(N−1)/2. Donc a×b = 4×(−1) = −4. Test : N=2 donne 3 tours, et (6×1)/2 = 3.'});
+
+/* ---------- Étape 2 ---------- */
+function draw2(){
+ const h=+$('t2r').value;$('t2h').textContent=h;let s='',W=560,Hh=210;
+ const pos=(l,i)=>[(i+0.5)/Math.pow(3,l)*W,22+l*(Hh/Math.max(h,1)*0.85)];
+ for(let l=0;l<=h;l++){const c=Math.pow(3,l);for(let i=0;i<c;i++){const [x,y]=pos(l,i);
+  if(l<h)for(let k=0;k<3;k++){const [x2,y2]=pos(l+1,i*3+k);s+=`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" class="ln"/>`;}}}
+ for(let l=0;l<=h;l++){const c=Math.pow(3,l);for(let i=0;i<c;i++){const [x,y]=pos(l,i);s+=`<circle cx="${x}" cy="${y}" r="${h==3?6:9}" class="bx"/>`;}}
+ $('t2s').innerHTML=s;
+ const n=(Math.pow(3,h+1)-1)/2;$('t2o').textContent=`Arbre ternaire complet de hauteur ${h} : n = (3^${h+1} − 1)/2 = ${n} nœuds (c'est le maximum possible).`;
+ const m=+$('t2n').value||1;let hh=0;while((Math.pow(3,hh+1)-1)/2<m)hh++;
+ $('t2m').textContent=`h ≥ ⌈log₃(2·${m}+1)⌉ − 1 = ${hh}`;
+}
+$('t2r').oninput=$('t2n').oninput=draw2;draw2();
+qcm('q2',{q:'Arbre ternaire (au plus 3 fils), hauteur h, n nœuds (un seul nœud : h=0). Quelles relations sont toujours vraies ?',
+ o:['n ≤ (3^(h+1) − 1)/2','n = (3^(h+1) − 1)/2','⌈log₃(2n+1)⌉ − 1 ≤ h','⌊log₃(2n+1)⌋ + 1 ≤ h'],a:[0,2],
+ e:'L\'égalité n’est vraie que pour un arbre complet. Avec n ≤ (3^(h+1) − 1)/2 on isole h : log₃(2n+1) − 1 ≤ h, et h étant entier on arrondit par le haut. La dernière échoue pour n=1, h=0 (⌊log₃3⌋+1 = 2 > 0).'});
+
+/* ---------- Étape 3 ---------- */
+(function(){
+ for(let a=1;a<=9;a++)$('m3a').add(new Option(a,a,false,a==2));
+ [2,3,4].forEach(b=>$('m3b').add(new Option(b,b)));
+ [0,0.5,1,1.5,2,3].forEach(d=>$('m3d').add(new Option(d,d,false,d==1)));
+ function calc(){
+  const a=+$('m3a').value,b=+$('m3b').value,d=+$('m3d').value,e=+$('m3e').value;
+  const c=Math.log(a)/Math.log(b);const cs=c.toFixed(3);
+  const eq=Math.abs(c-d)<1e-9;let v;
+  const nc=`n<sup>${cs}</sup>`;
+  if(e==0){ if(d<c&&!eq)v=`cas 1 : T = Θ(${nc})`; else if(eq)v=`cas 2 : T = Θ(${nc}·log n)`; else v=`cas 3 : T = Θ(n<sup>${d}</sup>) (régularité : a/b<sup>${d}</sup> = ${(a/Math.pow(b,d)).toFixed(2)} &lt; 1 ✓)`;}
+  else { if(d<c&&!eq)v=`cas 1 (le log est négligeable devant un écart polynomial) : T = Θ(${nc})`; else if(eq)v=`le théorème ne s'applique pas (f = n<sup>c</sup>·log n) : T = Θ(${nc}·log² n)`; else v=`cas 3 : T = Θ(n<sup>${d}</sup>·log n)`;}
+  $('m3o').innerHTML=`c = log<sub>${b}</sub> ${a} = ${cs}. f(n) a pour exposant ${d}${e?' (avec un log)':''}. ${v}`;
+  const x=c/3.2*520/1+20,y=d/3.2*520+20;
+  $('m3s').innerHTML=`<line x1="20" y1="60" x2="540" y2="60" class="ln"/>`+
+   `<circle cx="${20+c/3.2*520}" cy="60" r="8" class="acc"/>`+T(20+c/3.2*520,40,'c = '+cs,'tx','middle')+
+   `<circle cx="${20+d/3.2*520}" cy="60" r="8" class="${Math.abs(c-d)<1e-9?'gd':(d<c?'bd':'gd')}" style="opacity:.85"/>`+T(20+d/3.2*520,92,'d = '+d,'tx','middle')+
+   T(20,112,'0','tx2')+T(540,112,'3','tx2','end');
+ }
+ ['m3a','m3b','m3d','m3e'].forEach(i=>$(i).onchange=calc);calc();
+})();
+qcm('q3',{q:'Quelles récurrences ont pour solution Θ(n log n) ?',
+ o:['T(n)=2T(n/2)+Θ(n)','T(n)=3T(n/3)+Θ(n)','T(n)=2T(n/3)+Θ(n log n)','T(n)=3T(n/3)+Θ(n log n)','T(n)=3T(n/2)+Θ(n)'],a:[0,1,2],
+ e:'1 et 2 : c = 1 et f = n, cas 2. 3 : c = log₃2 ≈ 0,63 &lt; 1, f domine et la régularité tient (2·(n/3)log(n/3) ≤ (2/3)·n log n), donc Θ(n log n). 4 : c = 1 et f = n log n, hors théorème : Θ(n log² n). 5 : c = log₂3 ≈ 1,58 &gt; 1, donc Θ(n^1,58).'});
+
+/* ---------- Étape 4 ---------- */
+function draw4(){
+ const r=+$('r4p').value;let s='',mx=Math.max(1,Math.pow(r,6));
+ for(let k=0;k<7;k++){const v=Math.pow(r,k);const h=v/mx*100;
+  s+=`<rect x="${30+k*74}" y="${120-h}" width="50" height="${h}" class="${r>1?'bd':(r<1?'gd':'acc')}"/>`+T(55+k*74,138,'niveau '+k,'tx2','middle');}
+ $('r4s').innerHTML=s;
+ $('r4o').textContent=r<0.999?`Les niveaux décroissent en suite géométrique de raison ${(+r).toFixed(2)} : la somme est dominée par la racine, T = Θ(n).`:(r==1?'Chaque niveau coûte n, avec log₂ n niveaux : T = Θ(n log n).':'Les niveaux croissent : les feuilles dominent. Ici T = Θ(n^(log₂3)).');
+}
+$('r4p').onchange=draw4;draw4();
+function c4(){const a=+$('r4a').value,b=+$('r4b').value,x=(a+Math.sqrt(a*a+4*b))/2;
+ $('r4c').innerHTML=`x² = ${a}x + ${b} → x = (${a}+√${a*a+4*b})/2 ≈ ${x.toFixed(3)}. T(n) = Θ(x<sup>n</sup>). Pour (3, 2) : a+b+c = 3+17+2 = 22.`;}
+$('r4a').oninput=$('r4b').oninput=c4;c4();
+qcm('q4',{q:'T(n) = T(⌊n/2⌋) + T(⌊n/4⌋) + n, T(1)=T(2)=T(3)=1. Quelle est la classe de T ?',
+ o:['Θ(n)','Θ(n log n)','Θ(n²)','Θ(log n)'],a:[0],
+ e:'Le théorème général ne s’applique pas (deux appels de tailles différentes). Niveau par niveau, la somme des tailles vaut n, (3/4)n, (3/4)²n… : suite géométrique décroissante de somme ≤ 4n. Preuve par récurrence : T(n) ≤ cn ⇒ T(n) ≤ 3cn/4 + n ≤ cn dès que c ≥ 4. Et T(n) ≥ n, donc Θ(n).'});
+
+/* ---------- Étape 5 ---------- */
+function draw5(){
+ const n=+$('g5r').value;$('g5n').textContent=n;
+ const f=[['log₂ n',Math.log2(n)],['√n',Math.sqrt(n)],['n',n],['n log₂ n',n*Math.log2(n)],['n²',n*n],['n³',n**3],['2ⁿ',Math.pow(2,n)],['n!',(()=>{let p=1;for(let i=2;i<=n;i++)p*=i;return p;})()],['nⁿ',Math.pow(n,n)]];
+ const fm=v=>isFinite(v)?(v<1e6?(Math.round(v*10)/10).toString():v.toExponential(2)):'> 10^308';
+ const lg=v=>isFinite(v)?Math.log10(Math.max(v,1))+0.1:310;const mx=Math.max(...f.map(x=>lg(x[1])));
+ $('g5t').innerHTML='<table style="text-align:left;width:100%">'+f.map(x=>`<tr><td style="width:90px">${x[0]}</td><td style="width:110px">${fm(x[1])}</td><td><div style="height:10px;background:#7aa2ff;width:${Math.max(1,lg(x[1])/mx*100)}%;border-radius:3px"></div></td></tr>`).join('')+'</table><div class="sec">Barres à échelle logarithmique.</div>';
+}
+$('g5r').oninput=draw5;draw5();
+qcm('q5',{q:'Pour un tableau de n éléments, le tri à bulles ci-dessous est exécuté. Quelles affirmations sont justes sur le nombre d\'échanges E(n) ?<pre><code>for m in range(n-1, 0, -1):\n  for i in range(m):\n    if arr[i] &gt; arr[i+1]: échanger</code></pre>',
+ o:['Au mieux E = 0','Au pire E = n(n−1)/2','Au pire E = n','E = O(n²) dans tous les cas','Au mieux E = n−1'],a:[0,1,3],
+ e:'Tableau trié : aucun échange. Tableau décroissant : chaque paire inversée coûte un échange, soit n(n−1)/2. Toute exécution reste en O(n²). n−1 est le nombre de passes, pas d\'échanges minimal.'});
+
+/* ---------- Étape 6 ---------- */
+const H0=[9,8,6,5,7,4,3,1,2];let H=H0.slice();
+function drawH(msg){
+ $('h6a').textContent='['+H.join(', ')+']';
+ let s='';const pos=i=>{const l=Math.floor(Math.log2(i+1));const k=i-(Math.pow(2,l)-1);return[(k+0.5)/Math.pow(2,l)*560,20+l*45];};
+ H.forEach((v,i)=>{if(i>0){const p=pos((i-1)>>1),q=pos(i);s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" class="ln"/>`;}});
+ H.forEach((v,i)=>{const p=pos(i);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="14" class="bx"/>`+T(p[0],p[1]+5,v,'tx','middle');});
+ $('h6s').innerHTML=s;$('h6o').textContent=msg||'';
+}
+$('h6b').onclick=()=>{if(!H.length)return;const mx=H[0];const last=H.pop();if(H.length){H[0]=last;let i=0;
+ for(;;){const l=2*i+1,r=l+1;let m=i;if(l<H.length&&H[l]>H[m])m=l;if(r<H.length&&H[r]>H[m])m=r;if(m==i)break;[H[i],H[m]]=[H[m],H[i]];i=m;}}
+ drawH(`Max retiré : ${mx}. Le dernier élément (${last}) est monté à la racine puis redescendu.`);};
+$('h6r').onclick=()=>{H=H0.slice();drawH('');};drawH('');
+function part6(){
+ const A=[7,2,9,4,6,1,8,5],p=A[0],L=A.slice(1).filter(x=>x<p),R=A.slice(1).filter(x=>x>p),k=+$('p6k').value;
+ const rk=L.length+1;let msg;
+ if(k==rk)msg='Le pivot est de rang '+rk+' = k : terminé.';else if(k<rk)msg='k < '+rk+' : on recommence à gauche seulement.';else msg='k > '+rk+' : on cherche le rang '+(k-rk)+' dans la partie droite seulement.';
+ $('p6o').innerHTML=`[ ${L.join(', ')} ] <b>${p}</b> [ ${R.join(', ')} ] → le pivot est en case ${rk}. ${msg}`;
+}
+$('p6k').oninput=part6;part6();
+qcm('q6',{q:'Après un QuickSelect cherchant le rang k dans A[1..n] (non trié au départ), quelles propositions sont justes ?',
+ o:['A n\'est pas forcément trié','La valeur de rang k est en A[k]','Une autre requête de rang peut profiter de la nouvelle organisation de A','A est forcément trié','La valeur de rang k est en A[1]'],a:[0,1,2],
+ e:'Le dernier partitionnement place la valeur de rang k à sa position définitive : à gauche que des plus petites, à droite que des plus grandes, mais sans ordre à l\'intérieur. On ne trie jamais tout, d\'où le coût moyen Θ(n). Les requêtes suivantes peuvent se restreindre à la bonne moitié.'});
+
+/* ---------- Étape 7 ---------- */
+(function(){
+ for(let h=1;h<=12;h++)$('d7h').add(new Option(h,h,false,h==10));
+ function dp(N,Hh){const W=[];for(let n=0;n<=N;n++){W.push([]);for(let h=0;h<=Hh;h++){
+  if(h==0)W[n][h]=0;else if(n==0)W[n][h]=Infinity;else{let b=Infinity;for(let x=1;x<=h;x++)b=Math.min(b,Math.max(W[n-1][x-1],W[n][h-x]));W[n][h]=1+b;}}}return W;}
+ function show(){
+  const N=+$('d7n').value,Hh=+$('d7h').value,W=dp(N,Hh);
+  let s='<div style="overflow:auto"><table><tr><th>n \\ h</th>'+[...Array(Hh+1).keys()].map(h=>'<th>'+h+'</th>').join('')+'</tr>';
+  for(let n=0;n<=N;n++){s+=`<tr><th>${n}</th>`+W[n].map((v,h)=>`<td class="${n==N&&h==Hh?'hl':''}">${v===Infinity?'∞':v}</td>`).join('')+'</tr>';}
+  $('d7t').innerHTML=s+'</table></div>';
+  $('d7o').textContent=`W(${N},${Hh}) = ${W[N][Hh]} lâchers dans le pire des cas.`;
+ }
+ $('d7n').onchange=$('d7h').onchange=show;show();
+})();
+qcm('q7',{q:'On remplit le tableau W(n,h) pour n ≤ N œufs et h ≤ H étages avec la relation W(n,h) = 1 + min sur x de max(W(n−1,x−1), W(n,h−x)). Quelle est la complexité du remplissage ?',
+ o:['Θ(N·H²)','Θ(N·H)','Θ(N²·H)','Θ(N+H)'],a:[0],
+ e:'N·H cases, et pour chacune on essaie jusqu\'à h valeurs de x, soit O(H) : Θ(N·H²). (Les réponses O(N²H²) étaient aussi acceptées comme bornes larges, mais Θ(N·H²) est la seule borne exacte.)'});
+</script>
+</body>
+</html>

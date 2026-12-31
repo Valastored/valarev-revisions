@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CPXA : fiche ciblée</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#12151b;color:#e6e8ec;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:14px}
+a{color:#7aa2ff}
+nav.top{padding:8px 0;border-bottom:1px solid #2c3340;display:flex;gap:12px;flex-wrap:wrap}
+h1{font-size:1.6rem;margin:.6em 0 .2em}
+h2{font-size:1.25rem;color:#7aa2ff;margin:0 0 .4em}
+h3{font-size:1.02rem;margin:.9em 0 .3em}
+.sec{color:#9aa3b2}
+.card{background:#181c24;border:1px solid #2c3340;border-radius:10px;padding:14px;margin:16px 0}
+code{background:#0f1218;border:1px solid #2c3340;border-radius:5px;padding:1px 5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+pre{background:#0f1218;border:1px solid #2c3340;border-radius:8px;padding:10px;overflow:auto}
+pre code{border:0;padding:0}
+table{border-collapse:collapse;margin:8px 0;width:100%}
+td,th{border:1px solid #2c3340;padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#0f1218}
+.piege{border-left:4px solid #ff6b5e;padding:6px 10px;margin:8px 0;background:rgba(255,107,94,.08)}
+.ok{color:#3fb96b;font-weight:700}.ko{color:#ff6b5e;font-weight:700}
+.tag{display:inline-block;border:1px solid #2c3340;border-radius:99px;padding:1px 10px;font-size:.82rem;color:#9aa3b2;margin-right:6px}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#000}
+ .card,pre,code,th{background:#fff;color:#000;border-color:#888}
+ a,h2,.sec,.tag{color:#000}
+ .piege{background:#fff;border-left-color:#000}
+ .ok{color:#060}.ko{color:#900}
+}
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="index.html">← Sommaire</a><span class="sec">CPXA · fiche ciblée (version optimale)</span></nav>
+<h1>Fiche ciblée : ce qui tombe</h1>
+<p class="sec">Constat sur les annales disponibles (QCM Moodle des sessions 2023-2024 et 2024-2025) : des QCM de 5 à 11 questions, souvent « cochez toutes les réponses correctes » ou réponse numérique. Quatre familles reviennent à chaque fois : boucles et sommes, récurrences (théorème général et au-delà), lecture d'un code à analyser, puis un algorithme du cours (sélection, tas, Strassen, œufs/programmation dynamique).</p>
+
+<section class="card">
+<h2>1. Ce qui tombe, par fréquence</h2>
+<table>
+<tr><th>Thème</th><th>Vu dans</th><th>Rentabilité</th></tr>
+<tr><td>Boucles imbriquées, produit a×b d'une formule (N+a)(N+b)/2</td><td>QCM d'octobre 2023 et d'octobre 2024</td><td>très haute : 2 min, méthode mécanique</td></tr>
+<tr><td>Théorème général : « quelles classes sont compatibles »</td><td>décembre 2023 (5 questions), décembre 2024</td><td>très haute</td></tr>
+<tr><td>Récurrence hors théorème (n log n, T(n/2)+T(n/4), T(n−1)…)</td><td>décembre 2023, décembre 2024, janvier 2024</td><td>haute</td></tr>
+<tr><td>Logs, parties entières, sommes, dénombrement (2ⁿ, C(n,k), nᵏ)</td><td>octobre 2023, octobre 2024</td><td>haute : par cœur</td></tr>
+<tr><td>Hauteur/taille d'un arbre k-aire</td><td>octobre 2023 et octobre 2024 (même question)</td><td>haute</td></tr>
+<tr><td>Code à analyser : tri à bulles, hanoi, n reines, Strassen</td><td>octobre et décembre 2024, décembre 2023</td><td>haute</td></tr>
+<tr><td>Tas : suppression du max, médiane courante</td><td>décembre 2023</td><td>moyenne, rapide à apprendre</td></tr>
+<tr><td>QuickSelect : état du tableau après exécution</td><td>décembre 2024</td><td>moyenne</td></tr>
+<tr><td>Programmation dynamique (lâcher d'œufs), équation caractéristique</td><td>janvier 2024</td><td>moyenne</td></tr>
+</table>
+<p class="sec">Vérification du programme : le résumé de fin de cours (vidéo « résumé ») liste sommes, arbres, O/Θ/Ω, équations de récurrence (substitution, arbre d'appels, théorème général, récurrence, « cacher les termes qui dérangent »), tris, sélection, diviser pour régner (Strassen, Karatsuba, FFT), programmation dynamique (Levenshtein, chaîne de matrices, sac à dos) et tas. Les annales collent donc au programme. Les thèmes de la dernière semaine (rendu de monnaie, pseudo-polynomial, loutre, chaîne de matrices) sont moins testés dans les annales : à survoler (voir §5).</p>
+</section>
+
+<section class="card">
+<h2>2. Formules et faits à connaître par cœur</h2>
+<ul>
+<li>Somme arithmétique : 1+…+m = m(m+1)/2 ; de a à b : (b−a+1)(a+b)/2. Somme de 10 à 110 = 101×60 = 6060.</li>
+<li>Somme géométrique : Σ<sub>k=0..n</sub> qᵏ = (q<sup>n+1</sup>−1)/(q−1). Pour q=3 : (3<sup>n+1</sup>−1)/2.</li>
+<li>Dénombrement : mots de longueur k sur n lettres : nᵏ ; sous-ensembles de taille k : C(n,k) ; nombres de 8 bits avec au plus 2 bits à 1 : 1+8+28 = 37.</li>
+<li>Logs : log(ab)=log a+log b, log(2n)=log n+1, log(n²)=2 log n, changement de base ; ⌊log₂20⌋=4.</li>
+<li>Ordre : 1 ≺ log n ≺ √n ≺ n ≺ n log n ≺ n² ≺ n³ ≺ 2ⁿ ≺ n! ≺ nⁿ.</li>
+<li>Hanoï : H(n)=2H(n−1)+1 donc 2ⁿ−1 affichages. Tri par comparaison : Ω(n log n) au pire.</li>
+<li>Strassen : T(n)=7T(n/2)+Θ(n²) = Θ(n<sup>log₂7</sup>) ≈ n<sup>2,81</sup>.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>3. Méthodes types, pas à pas</h2>
+
+<h3>M1. Boucles imbriquées → a×b <span class="tag">annales 2023 et 2024</span></h3>
+<ol>
+<li>Écrire, pour chaque valeur de i, le nombre c(i) de tours de la boucle intérieure (attention à <code>&lt;</code> / <code>&lt;=</code>, au pas, au sens de la boucle).</li>
+<li>Sommer c(i) pour i de la borne basse à la borne haute (réindexer pour retomber sur Σk).</li>
+<li>Mettre au même dénominateur, développer, factoriser en (N+a)(N+b)/2, calculer a×b.</li>
+<li>Vérifier avec le plus petit N permis.</li>
+</ol>
+<p>Exemple (annale 2024) : <code>for i=3..N : for j=3..i+2</code> : c(i)=i, somme = N(N+1)/2 − 3 = (N+3)(N−2)/2, donc a×b = −6. Exemple avec pas 2 : <code>for i=4..n pas 2 : for j=i..1</code> : i=2m, m=2..M avec M=⌊n/2⌋, somme = M(M+1)−2 = (M+2)(M−1), donc a×b = −2.</p>
+
+<h3>M2. Théorème général → toutes les classes compatibles <span class="tag">décembre 2023, décembre 2024</span></h3>
+<ol>
+<li>Lire a, b, f. Calculer c = log<sub>b</sub> a (donner la valeur approchée).</li>
+<li>Comparer f à nᶜ : plus petit / égal / plus grand. Pour le cas 3, vérifier a·f(n/b) ≤ k·f(n).</li>
+<li>Conclure Θ(…). Puis cocher aussi toutes les O plus larges et les Ω plus petites.</li>
+</ol>
+<p>Table : 3T(n/3)+Θ(1) → Θ(n) ; T(n/2)+n+2 → Θ(n) (cas 3) ; 2T(n/3)+Θ(1) → Θ(n<sup>log₃2</sup>) ; 2T(n/2+O(1))+Θ(log n) → Θ(n) ; 2T(n/2)+Θ(n log n) → <b>hors théorème</b>, Θ(n log² n) ; 3T(n/2)+Θ(n) → Θ(n<sup>log₂3</sup>) ; 2T(n/3)+Θ(n log n) → Θ(n log n).</p>
+
+<h3>M3. Récurrence atypique <span class="tag">décembre 2024, janvier 2024</span></h3>
+<ul>
+<li>Somme des tailles des sous-problèmes &lt; n : deviner Θ(n) puis prouver T(n) ≤ cn par récurrence forte (on trouve c).</li>
+<li>T(n) = αT(n−1)+βT(n−2)+Θ(1) : équation x²=αx+β, plus grande racine. Pour (3,2) : (3+√17)/2, donc a+b+c = 22. Pour Fibonacci : (1+√5)/2.</li>
+<li>Compter des appels d'une fonction : écrire la récurrence sur le compteur (Strassen : A(n)=7A(n/2)+10, produit 7×2×10 = 140).</li>
+</ul>
+
+<h3>M4. Arbre k-aire → hauteur <span class="tag">octobre 2023, octobre 2024</span></h3>
+<p>n ≤ (k<sup>h+1</sup>−1)/(k−1), donc h ≥ ⌈log<sub>k</sub>((k−1)n+1)⌉−1. Éliminer les propositions fausses avec n=1, h=0 (un seul exemple en tue la moitié).</p>
+
+<h3>M5. Tas : suppression du max <span class="tag">décembre 2023</span></h3>
+<p>Dernier élément à la racine, puis échange avec le plus grand fils jusqu'à la bonne place. Tas [9,8,6,5,7,4,3,1,2], trois suppressions : [6,5,4,1,2,3] (réponse 654123). Insertion : ajouter à la fin et remonter. Médiane courante avec deux tas : Θ(n log n) au pire, Ω(n).</p>
+
+<h3>M6. Programmation dynamique : œufs <span class="tag">janvier 2024</span></h3>
+<p>W(n,0)=0, W(0,h)=∞, W(1,h)=h, W(n,h)=1+min<sub>x</sub> max(W(n−1,x−1), W(n,h−x)). Remplir ligne par ligne. W(3,10)=4. Raccourci : avec n œufs et k lâchers on couvre Σ<sub>i=1..n</sub> C(k,i) étages (3 œufs, 4 lâchers : 4+6+4 = 14 ≥ 10). Coût du remplissage : Θ(N·H²).</p>
+</section>
+
+<section class="card">
+<h2>4. Pièges classiques (vus dans les corrections)</h2>
+<div class="piege">Confondre « solution » et « compatible » : une question « quelles classes sont compatibles » attend la borne exacte Θ et <b>toutes</b> les O plus grandes. Cocher uniquement Θ(1) ou uniquement la borne exacte fait perdre des points.</div>
+<div class="piege">2T(n/2)+Θ(n log n) n'est <b>pas</b> du cas 2 : on obtient n log² n. Le théorème ne s'applique pas quand l'écart entre f et nᶜ n'est que d'un facteur log.</div>
+<div class="piege">Hanoï et récursions à deux appels : 2ⁿ−1, pas 2ⁿ ni 2ⁿ⁻¹. Tester n=1 (1 affichage) et n=2 (3 affichages).</div>
+<div class="piege">Code des n reines : le nombre d'appels récursifs est O(n!) et O(nⁿ) mais certainement pas Θ(1) ; cocher des bornes inférieures non justifiées fait perdre des points (barème négatif sur les cases fausses).</div>
+<div class="piege">QuickSelect ne trie pas le tableau : seul le rang k est en place. « Une moitié est triée » est fausse.</div>
+<div class="piege">log₂ n ≤ log₁₀ n est faux pour n &gt; 1 (log₂ est plus grand). log₂(n)·log₂(n+1) ≠ log₂(n(n+1)). ⌈log₂ n⌉ ≠ ⌊log₂ n⌋ en général.</div>
+<div class="piege">Bornes strictes ou larges dans les boucles : un « &lt; » au lieu d'un « &lt;= » change a×b. Toujours tester avec N petit.</div>
+<div class="piege">Barème QCM : les cases fausses cochées retirent des points, et une case de moins ne donne que du partiel. Ne pas cocher « au cas où ».</div>
+</section>
+
+<section class="card">
+<h2>5. À survoler seulement (peu probable)</h2>
+<p>Dernière semaine du cours : rendu de monnaie, chaîne de matrices, Levenshtein, sac à dos pseudo-polynomial. Connaître l'idée (état, récurrence, coût = cases × coût d'une case) suffit, sans mémoriser les détails. Tris linéaires (comptage, radix) : savoir qu'ils battent n log n car ils ne comparent pas. FFT et Karatsuba : seulement Karatsuba = 3 produits de taille n/2, soit Θ(n<sup>log₂3</sup>).</p>
+</section>
+
+<p class="sec">Suite conseillée : <a href="examen-blanc.html">examen blanc</a>, puis <a href="express.html">fiche express</a>. Retour au <a href="cours.html">cours interactif</a>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CPXA : fiche express jour J</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#12151b;color:#e6e8ec;font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:12px}
+a{color:#7aa2ff}
+nav.top{padding:8px 0;border-bottom:1px solid #2c3340}
+h1{font-size:1.45rem;margin:.6em 0 .2em}
+h2{font-size:1.1rem;color:#7aa2ff;margin:0 0 .4em}
+.sec{color:#9aa3b2}
+.card{background:#181c24;border:1px solid #2c3340;border-radius:10px;padding:12px 14px;margin:12px 0}
+ul{padding-left:1.2em;margin:.3em 0}
+li{margin:.25em 0}
+code{background:#0f1218;border:1px solid #2c3340;border-radius:5px;padding:1px 5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;word-break:break-word}
+.ko{color:#ff6b5e;font-weight:700}.ok{color:#3fb96b;font-weight:700}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#000}
+ .card,code{background:#fff;color:#000;border-color:#888}
+ a,h2,.sec{color:#000}
+ .ko,.ok{color:#000}
+}
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="index.html">← Sommaire</a></nav>
+<h1>CPXA : fiche express jour J</h1>
+<p class="sec">Lundi 25 janvier, 17:45 à 19:00. QCM en ligne : cases à cocher (fausses cochées = points en moins), numériques, choix unique. Documents : à confirmer, prévois de tout savoir.</p>
+
+<section class="card"><h2>Par cœur</h2>
+<ul>
+<li>1+…+m = m(m+1)/2. Σ<sub>0..n</sub> qᵏ = (q<sup>n+1</sup>−1)/(q−1).</li>
+<li>log(2n)=log n+1 ; log(n²)=2 log n ; log a·log b ≠ log(ab) ; log₂ n &gt; log₁₀ n.</li>
+<li>Mots de longueur k sur n lettres : nᵏ. Sous-ensembles de k parmi n : C(n,k).</li>
+<li>Hanoï : 2ⁿ−1. Bulles : 0 à n(n−1)/2 échanges.</li>
+<li>Ordre : 1 ≺ log n ≺ √n ≺ n ≺ n log n ≺ n² ≺ 2ⁿ ≺ n! ≺ nⁿ.</li>
+<li>Strassen : 7 appels, Θ(n<sup>log₂7</sup>). 10 additions : A(n)=7A(n/2)+10.</li>
+<li>Arbre ternaire : n ≤ (3<sup>h+1</sup>−1)/2, h ≥ ⌈log₃(2n+1)⌉−1.</li>
+</ul></section>
+
+<section class="card"><h2>Théorème général en 3 lignes</h2>
+<ul>
+<li>T=aT(n/b)+f. Calculer c=log<sub>b</sub> a.</li>
+<li>f &lt; nᶜ : Θ(nᶜ). f ≈ nᶜ : Θ(nᶜ log n). f &gt; nᶜ (et a·f(n/b) ≤ k·f(n), k&lt;1) : Θ(f).</li>
+<li><span class="ko">f = nᶜ·log n : hors théorème</span>, résultat nᶜ log² n.</li>
+<li>Somme des fractions &lt; 1 (T(n/2)+T(n/4)+n) : Θ(n).</li>
+<li>T(n)=αT(n−1)+βT(n−2)+Θ(1) : x²=αx+β, plus grande racine, Θ(xⁿ).</li>
+</ul></section>
+
+<section class="card"><h2>Méthodes qui tombent à coup sûr</h2>
+<ul>
+<li>Boucles : nombre de tours de la boucle intérieure pour chaque i, somme, factoriser, a×b. Tester avec N petit.</li>
+<li>« Classes compatibles » : cocher Θ exact + toutes les O plus grandes + les Ω plus petites. Rien d'autre.</li>
+<li>Tas max : dernier élément à la racine, échange avec le plus grand fils. [9,8,6,5,7,4,3,1,2], 3 suppressions → 654123.</li>
+<li>QuickSelect : rang k en A[k], tableau pas trié, réutilisable. Pire cas Θ(n²), moyenne Θ(n), LinearSelect Θ(n).</li>
+<li>Œufs : W(n,h)=1+min<sub>x</sub> max(W(n−1,x−1), W(n,h−x)). Remplissage Θ(N·H²). W(3,10)=4. 2 œufs : Θ(√H).</li>
+</ul></section>
+
+<section class="card"><h2>Pièges</h2>
+<ul>
+<li><span class="ko">2T(n/2)+n log n n'est pas Θ(n log n)</span> mais Θ(n log² n).</li>
+<li>Ne pas cocher « au cas où » : une case fausse retire des points.</li>
+<li>Bornes de boucles : &lt; contre ≤, pas de 2 (⌊n/2⌋), boucle descendante.</li>
+<li>n reines : appels en O(n!) et O(nⁿ), jamais Θ(1).</li>
+<li>⌈log₂ n⌉ ≠ ⌊log₂ n⌋ ; ⌊log₂(n+1)⌋ ≠ ⌊log₂ n⌋ pour n=3.</li>
+<li>Un seul contre-exemple (n=1, n=3) suffit à éliminer une proposition.</li>
+</ul></section>
+
+<section class="card"><h2>Gestion du temps</h2>
+<ul>
+<li>75 minutes : passer les questions numériques de boucles en premier (rapides et sûres).</li>
+<li>Garder 10 minutes pour relire les cases à cocher.</li>
+<li>Question bloquante : tester n petit, passer, revenir.</li>
+</ul></section>
+
+<p class="sec">Pour s'entraîner : <a href="examen-blanc.html">examen blanc</a>. Détails : <a href="fiche.html">fiche ciblée</a>.</p>
+</main>
+</body>
+</html>
