@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ASM : examen blanc</title>
+<style>
+:root{color-scheme:dark;--bg:#12151b;--card:#181c24;--bd:#2c3340;--tx:#e6e8ec;--mu:#9aa3b2;--ac:#7aa2ff;--ok:#3fb96b;--ko:#ff6b5e;--code:#0f1218;--soft:#1d222c;--note:#141820;--dark:#0f1115}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:14px}
+a{color:var(--ac)}
+.top{font-size:.92rem;margin-bottom:6px}
+h1{font-size:1.55rem;margin:.3em 0 .2em;line-height:1.25}
+h2{font-size:1.2rem;margin:1.5em 0 .4em;color:var(--ac)}
+p{margin:.5em 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin:12px 0}
+.mu{color:var(--mu)}
+.ok{color:var(--ok)}.ko{color:var(--ko)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+code{background:var(--code);border:1px solid var(--bd);border-radius:4px;padding:0 4px;font-size:.9em;word-break:break-word}
+pre{background:var(--code);border:1px solid var(--bd);border-radius:8px;padding:10px;overflow-x:auto;font-size:.86rem;line-height:1.45;margin:.5em 0}
+button{background:var(--ac);color:var(--dark);border:0;border-radius:8px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer;min-height:40px}
+button.sec{background:#323a4a;color:var(--tx)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+input[type=text]{background:var(--code);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:7px 8px;font:inherit;min-height:40px;width:14em;max-width:100%}
+input[type=radio],input[type=checkbox]{width:1.1em;height:1.1em;vertical-align:middle}
+.timer{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--bd);padding:8px 0;z-index:5;font-size:1.2rem;font-weight:700}
+.timer.warn{color:var(--ko)}
+.qbox{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin:12px 0}
+.qbox.right{border-color:var(--ok)}.qbox.wrong{border-color:var(--ko)}
+.pts{float:right;color:var(--mu);font-size:.85rem}
+@media print{
+:root{color-scheme:light;--bg:#fff;--card:#fff;--bd:#999;--tx:#000;--mu:#333;--ac:#1a3fa0;--ok:#0d6b2f;--ko:#a3150b;--code:#f3f3f3;--soft:#eee;--note:#f6f6f6;--dark:#fff}
+body{background:#fff;color:#000}
+button{display:none}
+.timer{position:static}
+.card,.qbox{break-inside:avoid}
+a{color:#000}
+}
+</style></head><body><div class="wrap">
+<div class="top"><a href="index.html">Sommaire</a> · <a href="cours.html">Cours</a> · <a href="fiche.html">Fiche</a> · <a href="express.html">Express</a></div>
+
+<h1>ASM : examen blanc chronométré</h1>
+<div class="card">
+<p><b>Format reproduit</b> : un QCM sur machine (type Moodle), questions courtes de natures mélangées : choix unique, choix multiple, vrai/faux, réponse courte à taper. C'est le format des deux annales de décembre 2023 et décembre 2024 (environ 16 à 20 questions, une vingtaine de points, 25 à 30 minutes utilisées).</p>
+<p><b>Durée ici</b> : 35 minutes. <b>Barème</b> : 20 points, 1 point par question, pas de points négatifs, choix multiple : tout ou rien. <b>Documents</b> : aucun, joue le jeu.</p>
+<p class="mu">Le créneau réel de l'examen est plus long (08:30 à 11:15), mais rien ne confirme que le QCM l'occupe en entier : si tu finis plus tôt, relis.</p>
+<div class="row"><button id="go">Commencer (lance le minuteur)</button><button class="sec" id="peek">Voir seulement la correction</button></div>
+</div>
+<div id="exam" style="display:none">
+<div class="timer" id="tm">35:00</div>
+<div id="qs"></div>
+<div class="row"><button id="fin">Terminer et corriger</button></div>
+</div>
+<div id="res" class="card" style="display:none"></div>
+<div id="corr" style="display:none"><h2>Correction justifiée</h2><div id="corrq"></div></div>
+
+</div><script>
+function $(id){return document.getElementById(id)}
+var Q=[
+ {t:'text',p:1,q:'Combien d\'octets peut contenir le registre <code>%r10w</code> ? (un nombre)',ok:['2'],sol:'2',why:'<code>w</code> = word = 16 bits = 2 octets. Pour mémoire : <code>b</code> 1, <code>w</code> 2, <code>d</code> ou <code>l</code> 4, sans suffixe 8.'},
+ {t:'text',p:1,q:'Combien d\'octets peut contenir le registre <code>%esi</code> ? (un nombre)',ok:['4'],sol:'4',why:'Le préfixe <code>e</code> désigne la version 32 bits : 4 octets.'},
+ {t:'radio',p:1,q:'Que devient <code>%rsp</code> lors d\'un <code>push %rax</code> ?',o:['Il diminue de 8','Il augmente de 8','Il ne change pas','Il prend l\'adresse de %rax'],a:0,why:'La pile grandit vers les adresses basses : push soustrait 8 à rsp puis écrit la valeur.'},
+ {t:'text',p:1,q:'Quel registre est lu par l\'instruction <code>jle .L7</code> ? (nom du registre)',ok:['rflags','eflags','flags'],sol:'rflags',why:'Les sauts conditionnels décident d\'après les drapeaux ZF, SF, OF, CF qui sont dans <code>%rflags</code>.'},
+ {t:'multi',p:1,q:'Quels registres sont lus par <code>rep movsb</code> ?',o:['%rcx','%rsi','%rdi','%rax'],a:[0,1,2],why:'<code>movsb</code> copie l\'octet en <code>(%rsi)</code> vers <code>(%rdi)</code> ; <code>rep</code> répète tant que <code>%rcx</code> n\'est pas nul. <code>%rax</code> n\'intervient pas (c\'est <code>stos</code> qui l\'utilise).'},
+ {t:'radio',p:1,q:'<code>repe</code> et <code>repz</code> sont deux instructions différentes.',o:['Vrai','Faux'],a:1,why:'Faux : même préfixe, deux mnémoniques (alias). Dans l\'annale, la réponse attendue à « quelle différence en un mot » était « aucune ».'},
+ {t:'radio',p:1,q:'<code>movl 8(%rdi,%rsi,4), %eax</code> : type le plus probable de la donnée lue ?',o:['Tableau de char','Tableau de int ou unsigned int','Tableau de long','On ne peut pas savoir'],a:1,why:'Échelle 4 et registre 32 bits (<code>%eax</code>, suffixe <code>l</code>) : éléments de 4 octets, donc int. Le <code>8</code> est le déplacement : on saute 2 éléments.'},
+ {t:'radio',p:1,q:'<code>movb (%rdi), %cl</code> : type le plus probable de la donnée ?',o:['int','char / unsigned char','long','short'],a:1,why:'Un octet lu (<code>movb</code>) et rangé dans un registre 8 bits (<code>%cl</code>) : un <code>char</code>.'},
+ {t:'radio',p:1,q:'<code>movl -12(%rbp), %rdx</code> : que fait l\'assembleur ?',o:['Il lit un int','Il lit un long','Il ne compile pas','Il lit un pointeur'],a:2,why:'Suffixe <code>l</code> (4 octets) contre registre 64 bits : incohérent, erreur d\'assemblage. Variantes valides : <code>movl ..., %edx</code> ou <code>movq ..., %rdx</code>.'},
+ {t:'radio',p:1,q:'Façon idiomatique d\'obtenir le quotient de la division par 4 d\'un entier <b>non signé</b> dans <code>%rax</code> ?',o:['<code>sar $2, %rax</code>','<code>shr $2, %rax</code>','<code>shl $2, %rax</code>','<code>idivq</code> avec 4 dans %rbx'],a:1,why:'Division non signée par 2<sup>k</sup> = décalage logique à droite (<code>shr</code>, remplit de zéros). <code>sar</code> conserve le signe : pour les signés. <code>shl</code> multiplie. <code>idiv</code> marche mais n\'est pas idiomatique.'},
+ {t:'multi',p:1,q:'Quels registres la fonction appelée doit-elle sauvegarder avant de les utiliser (callee-saved) ?',o:['%rbx','%r12','%r14','%rax','%rcx','%rsi','%r9'],a:[0,1,2],why:'Callee-saved : rbx, rbp, r12, r13, r14, r15. Les autres (rax, rcx, rdx, rsi, rdi, r8 à r11) sont à la charge de l\'appelant s\'il veut les conserver.'},
+ {t:'radio',p:1,q:'Juste avant une instruction <code>call</code>, <code>%rsp</code> doit être un multiple de 16.',o:['Vrai','Faux'],a:0,why:'Vrai (ABI System V). C\'est pourquoi, à l\'entrée de la fonction (adresse de retour poussée), rsp vaut 8 modulo 16, et pourquoi on fait souvent <code>sub $8, %rsp</code> ou <code>push %rbp</code>.'},
+ {t:'radio',p:1,q:'<code>rsp = 0x7ffffffe5c38</code> : est-il aligné sur 16 ?',o:['Oui','Non'],a:1,why:'Dernier chiffre hexa : 8, pas 0. 0x38 = 56 = 3×16 + 8 : reste 8, non aligné (c\'est la valeur typique à l\'entrée d\'une fonction).'},
+ {t:'text',p:1,q:'Dans quel registre arrive le 3e argument entier (un <code>long</code>) d\'une fonction ? (nom du registre)',ok:['rdx'],sol:'rdx',why:'Ordre System V : rdi, rsi, <b>rdx</b>, rcx, r8, r9.'},
+ {t:'radio',p:1,q:'<code>void f(int a, long b, char c, short d, int e, int f, int g)</code> : où se trouve <code>g</code> à l\'entrée ?',o:['%r9d','%r10d','Sur la pile','%eax'],a:2,why:'a : edi, b : rsi, c : dl (edx), d : cx, e : r8d, f : r9d. Six registres sont épuisés : g, le 7e, est sur la pile.'},
+ {t:'radio',p:1,q:'Avant <code>syscall</code>, un programme empile le numéro de l\'appel système.',o:['Vrai','Faux'],a:1,why:'Faux : le numéro va dans <code>%rax</code>, les arguments dans <code>rdi, rsi, rdx, r10, r8, r9</code>. Rien sur la pile.'},
+ {t:'radio',p:1,q:'Ce code est-il valide pour afficher la chaîne ? <code>mov msg, %rdi ; call puts</code> (avec <code>msg: .asciz "Salut"</code> en .data)',o:['Oui','Non : il faut <code>mov $msg, %rdi</code>'],a:1,why:'Sans <code>$</code>, on charge les 8 premiers octets de la chaîne dans rdi, pas son adresse. <code>puts</code> recevrait un pointeur invalide.'},
+ {t:'text',p:1,q:'Où est waldo ? <code>long get(long *t, int waldo) { return t[waldo]; }</code> compilé en <code>mov (%rdi,%rsi,8), %rax</code>. (un registre)',ok:['rsi','esi'],sol:'%rsi',why:'<code>t</code> est le 1er argument (rdi), <code>waldo</code> le 2e (rsi) : c\'est l\'index. On reconnaît le tableau de long à l\'échelle 8. (Un <code>movslq %esi,%rsi</code> peut précéder : %esi contient aussi waldo avant extension.)'},
+ {t:'radio',p:1,q:'Quelle structure en C donne ce motif : <code>cmpl $5,%edi ; ja .Ld ; jmp *.Lt(,%rdi,8)</code> ?',o:['for','while','switch','if/else'],a:2,why:'Le saut indirect via une table indexée par la valeur testée est la signature du switch ; le <code>ja</code> gère le cas default.'},
+ {t:'text',p:1,q:'Combien de fois <code>f</code> est-elle appelée ? <pre>  xorl %ebx,%ebx\n.L: movl %ebx,%edi\n   addl $1,%ebx\n   call f\n   cmpl $8,%ebx\n   jne .L</pre> (un nombre)',ok:['8'],sol:'8',why:'ebx part de 0 et s\'arrête quand il atteint 8 après incrémentation : valeurs 0 à 7 passées à f, donc 8 appels. C\'est un for.'}
+];
+var dur=35*60, left=dur, tid=null, finished=false, built=false;
+function norm(s){return String(s).toLowerCase().replace(/[%\s]/g,'')}
+function buildCorr(){
+  var c='';
+  Q.forEach(function(q,i){
+    var sol = q.t==='text'? '<code>'+q.sol+'</code>' : (q.t==='multi'? q.a.map(function(j){return q.o[j]}).join(', ') : q.o[q.a]);
+    c+='<div class="card"><p><b>Q'+(i+1)+'.</b> '+q.q+'</p><p><b class="ok">Réponse : '+sol+'</b></p><p>'+q.why+'</p></div>';
+  });
+  $('corrq').innerHTML=c;
+}
+function build(){
+  var h='';
+  Q.forEach(function(q,i){
+    h+='<div class="qbox" id="qb'+i+'"><span class="pts">'+q.p+' pt</span><p><b>Q'+(i+1)+'.</b> '+q.q+'</p>';
+    if(q.t==='text') h+='<input type="text" id="in'+i+'" autocomplete="off" autocapitalize="off">';
+    else q.o.forEach(function(o,j){ h+='<label style="display:block;margin:6px 0"><input type="'+(q.t==='multi'?'checkbox':'radio')+'" name="q'+i+'" value="'+j+'"> '+o+'</label>'; });
+    h+='</div>';
+  });
+  $('qs').innerHTML=h;
+}
+function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r}
+function tick(){ left--; $('tm').textContent=fmt(Math.max(left,0)); $('tm').classList.toggle('warn',left<=300); if(left<=0) finish(); }
+function start(){ build(); buildCorr(); $('exam').style.display='block'; $('go').disabled=true; $('peek').disabled=true; $('tm').textContent=fmt(left); tid=setInterval(tick,1000); $('exam').scrollIntoView(); }
+function finish(){
+  if(finished) return; finished=true; clearInterval(tid);
+  var sc=0;
+  Q.forEach(function(q,i){
+    var ok=false;
+    if(q.t==='text'){ var v=norm($('in'+i).value); ok=q.ok.indexOf(v)>=0; }
+    else { var ch=[].slice.call(document.querySelectorAll('input[name=q'+i+']:checked')).map(function(x){return +x.value}).sort();
+      var want=(q.t==='multi')?q.a.slice().sort():[q.a]; ok=(ch.length===want.length)&&ch.every(function(v,k){return v===want[k]}); }
+    if(ok) sc+=q.p;
+    var b=$('qb'+i); b.classList.add(ok?'right':'wrong');
+    b.insertAdjacentHTML('beforeend','<p class="'+(ok?'ok':'ko')+'">'+(ok?'Juste.':'Faux, voir la correction en bas.')+'</p>');
+  });
+  document.querySelectorAll('#exam input').forEach(function(x){x.disabled=true});
+  $('fin').disabled=true;
+  var used=dur-Math.max(left,0);
+  var r=$('res'); r.style.display='block';
+  r.innerHTML='<h2 style="margin-top:0">Résultat : '+sc+' / 20</h2><p>Temps utilisé : '+fmt(used)+' sur '+fmt(dur)+'. '+(sc>=12?'Solide, vérifie les points perdus.':(sc>=6?'Au-dessus du seuil de 6/20 pour valider, mais il reste des points faciles : refais la fiche.':'Reprends le cours puis refais l\'examen blanc.'))+'</p><p class="mu">Les pertes viennent presque toujours de : push qui diminue rsp, alignement 16, $ oublié, taille de registre, switch contre for.</p>';
+  $('corr').style.display='block'; r.scrollIntoView();
+}
+$('go').onclick=start; $('fin').onclick=finish;
+$('peek').onclick=function(){ buildCorr(); $('corr').style.display='block'; $('corr').scrollIntoView(); };
+</script></body></html>

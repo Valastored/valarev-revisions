@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ASM : cours interactif</title>
+<style>
+:root{color-scheme:dark;--bg:#12151b;--card:#181c24;--bd:#2c3340;--tx:#e6e8ec;--mu:#9aa3b2;--ac:#7aa2ff;--ok:#3fb96b;--ko:#ff6b5e;--code:#0f1218;--soft:#1d222c;--note:#141820;--dark:#0f1115}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:14px}
+a{color:var(--ac)}
+.top{font-size:.92rem;margin-bottom:6px}
+h1{font-size:1.55rem;margin:.3em 0 .2em;line-height:1.25}
+h2{font-size:1.2rem;margin:1.5em 0 .4em;color:var(--ac)}
+h3{font-size:1.02rem;margin:1.1em 0 .3em}
+p{margin:.5em 0}
+ul,ol{padding-left:1.25em;margin:.4em 0}
+li{margin:.2em 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin:12px 0}
+.mu{color:var(--mu)}
+.ok{color:var(--ok)}.ko{color:var(--ko)}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+code{background:var(--code);border:1px solid var(--bd);border-radius:4px;padding:0 4px;font-size:.9em;word-break:break-word}
+pre{background:var(--code);border:1px solid var(--bd);border-radius:8px;padding:10px;overflow-x:auto;font-size:.86rem;line-height:1.45;margin:.5em 0}
+button{background:var(--ac);color:var(--dark);border:0;border-radius:8px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer;min-height:40px}
+button.sec{background:#323a4a;color:var(--tx)}
+button.on{outline:2px solid var(--tx);outline-offset:1px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--bd);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+input,select{background:var(--code);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:7px 8px;font:inherit;min-height:40px;max-width:100%}
+label{margin-right:8px}
+.opt{display:block;width:100%;text-align:left;background:var(--soft);color:var(--tx);border:1px solid var(--bd);margin:6px 0;font-weight:400}
+.opt.good{background:var(--ok);color:var(--dark);border-color:var(--ok)}
+.opt.bad{background:var(--ko);color:var(--dark);border-color:var(--ko)}
+.why{margin-top:8px;padding:8px 10px;border-left:3px solid var(--ac);background:var(--note);border-radius:0 6px 6px 0}
+.step{display:inline-block;background:var(--ac);color:var(--dark);border-radius:50%;width:1.9em;height:1.9em;text-align:center;line-height:1.9em;font-weight:700;margin-right:6px}
+.badge{display:inline-block;border:1px solid var(--bd);border-radius:999px;padding:0 9px;font-size:.82rem;color:var(--mu);margin-right:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:620px){.grid2{grid-template-columns:1fr}}
+.stk{border:1px solid var(--bd);background:var(--code);border-radius:8px;padding:6px;min-height:60px}
+.cell{border:1px solid var(--ac);border-radius:4px;padding:3px 8px;margin:3px 0;font-family:ui-monospace,Consolas,monospace;font-size:.85rem;display:flex;justify-content:space-between;gap:10px}
+.cell.cur{background:var(--soft);outline:2px solid var(--ok)}
+svg text{fill:var(--tx);font-family:ui-monospace,Consolas,monospace}
+svg .box{fill:var(--code);stroke:var(--bd)}
+svg .hi{fill:var(--ac);stroke:var(--ac)}
+@media print{
+:root{color-scheme:light;--bg:#fff;--card:#fff;--bd:#999;--tx:#000;--mu:#333;--ac:#1a3fa0;--ok:#0d6b2f;--ko:#a3150b;--code:#f3f3f3;--soft:#eee;--note:#f6f6f6;--dark:#fff}
+body{background:#fff;color:#000}
+button:not(.opt){display:none}
+.opt.good{color:#fff}.opt.bad{color:#fff}
+.card{break-inside:avoid}
+a{color:#000}
+}
+</style></head><body><div class="wrap">
+<div class="top"><a href="index.html">Sommaire</a> · <a href="fiche.html">Fiche</a> · <a href="examen-blanc.html">Examen blanc</a> · <a href="express.html">Express</a></div>
+
+<h1>ASM : cours interactif resserré</h1>
+<p class="mu">6 notions, celles qui rapportent le plus de points dans les annales. Pour chacune : l'idée, un schéma à manipuler, 2 ou 3 mini-QCM corrigés. Syntaxe AT&amp;T partout (<code>instruction source, destination</code>).</p>
+<div class="card" id="prog">Score des mini-QCM : <b id="sc">0 / 0</b> <span class="mu">(pour te situer, rien n'est sauvegardé)</span></div>
+<div class="row" id="toc"></div>
+
+<h2 id="e1"><span class="step">1</span>Registres, tailles et types</h2>
+<div class="card">
+<ul>
+<li>16 registres généraux de 64 bits. Chaque registre a 4 noms selon la taille : <code>rax</code> (8 octets), <code>eax</code> (4), <code>ax</code> (2), <code>al</code> (1). Pour <code>r8</code> à <code>r15</code> : <code>r9</code>, <code>r9d</code>, <code>r9w</code>, <code>r9b</code>.</li>
+<li>Suffixe de l'instruction = taille de l'opération : <code>b</code> 1 octet, <code>w</code> 2, <code>l</code> 4, <code>q</code> 8. Le suffixe doit coller à la taille du registre : <code>movl ..., %rdx</code> ne compile pas.</li>
+<li>Lien avec le C : <code>char</code> = 1 octet (<code>%cl</code>, <code>%dl</code>), <code>short</code> = 2 (<code>%cx</code>), <code>int</code> = 4 (<code>%eax</code>), <code>long</code> et pointeur = 8 (<code>%rdx</code>).</li>
+<li>Écrire dans un registre 32 bits met à zéro les 32 bits hauts. Écrire dans 8 ou 16 bits laisse le reste intact.</li>
+</ul>
+<h3>Schéma : choisis un registre et une taille</h3>
+<div class="row" id="fam"></div>
+<div class="row" id="siz"></div>
+<svg id="regsvg" viewBox="0 0 560 70" width="100%" role="img" aria-label="Registre de 8 octets"></svg>
+<p id="regtxt" class="mu"></p>
+</div>
+<div id="q1"></div>
+
+<h2 id="e2"><span class="step">2</span>Adressage mémoire et type probable</h2>
+<div class="card">
+<ul>
+<li>Forme générale : <code>déplacement(base, index, échelle)</code> = adresse <code>déplacement + base + index × échelle</code>.</li>
+<li>L'échelle (1, 2, 4, 8) est la taille d'un élément : elle trahit le type du tableau. 4 : <code>int</code> (ou <code>float</code>). 1 : <code>char</code>. 8 : <code>long</code>, <code>long long</code>, <code>double</code> ou pointeur : ambigu, plusieurs réponses valables.</li>
+<li>Avec <code>%rbp</code> et un déplacement négatif : variable locale sur la pile, la taille de l'accès donne le type (<code>movb</code> : <code>char</code>).</li>
+<li>Piège du <code>$</code> : <code>mov str, %rdi</code> lit le contenu à l'adresse <code>str</code> ; <code>mov $str, %rdi</code> charge l'adresse (ce qu'attend <code>puts</code>).</li>
+</ul>
+<h3>Schéma : calcule une adresse</h3>
+<div class="row">
+<label>base (hex) <input id="a_base" type="text" value="0x1000" style="width:8em"></label>
+<label>index <input id="a_idx" type="text" value="3" style="width:5em"></label>
+<label>échelle <select id="a_sc"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></label>
+<label>dépl. <input id="a_dp" type="text" value="0" style="width:5em"></label>
+</div>
+<pre id="a_out"></pre>
+<p id="a_hint" class="mu"></p>
+<div class="row"><button class="sec" id="b_mov1">mov str, %rdi</button><button class="sec" id="b_mov2">mov $str, %rdi</button><button class="sec" id="b_lea">lea str(%rip), %rdi</button></div>
+<p id="b_txt" class="mu">Clique pour comparer.</p>
+</div>
+<div id="q2"></div>
+
+<h2 id="e3"><span class="step">3</span>Drapeaux (rflags) et sauts conditionnels</h2>
+<div class="card">
+<ul>
+<li><code>cmp src, dst</code> calcule <code>dst - src</code> sans stocker le résultat, mais positionne les drapeaux. <code>test</code> fait un ET logique sans le stocker.</li>
+<li>Drapeaux : ZF (résultat nul), SF (signe), CF (retenue, comparaison non signée), OF (débordement signé).</li>
+<li>Les <code>jcc</code> ne lisent que <code>%rflags</code>. Signé : <code>jl jle jg jge</code>. Non signé : <code>jb jbe ja jae</code>. Égalité : <code>je/jz</code>, <code>jne/jnz</code>.</li>
+<li><code>rep</code> lit <code>%rcx</code> (compteur) ; <code>repe</code> et <code>repz</code> sont le même préfixe, il lit aussi ZF pour s'arrêter.</li>
+</ul>
+<h3>Schéma : fais un <code>cmp</code> et regarde quels sauts partent</h3>
+<div class="row">
+<label>dst (registre) <input id="f_a" type="text" value="3" style="width:7em"></label>
+<label>src (source) <input id="f_b" type="text" value="5" style="width:7em"></label>
+<span class="mu">entiers 32 bits</span>
+</div>
+<pre id="f_out"></pre>
+<table id="f_tab"></table>
+</div>
+<div id="q3"></div>
+
+<h2 id="e4"><span class="step">4</span>Reconnaître if/else, while, for, switch</h2>
+<div class="card">
+<ul>
+<li><b>if/else</b> : un test, un saut conditionnel vers l'avant, pas de retour en arrière.</li>
+<li><b>for</b> : un compteur initialisé avant la boucle, incrémenté, comparé à une borne constante, saut conditionnel vers l'arrière.</li>
+<li><b>while</b> : saut arrière aussi, mais la condition porte sur une valeur modifiée dans le corps (souvent par un appel), pas de compteur évident.</li>
+<li><b>switch</b> : une soustraction pour ramener au début, une comparaison avec <code>ja default</code>, puis <code>jmp *table(,%rax,8)</code>, la table de sauts.</li>
+</ul>
+<h3>Schéma : choisis un motif</h3>
+<div class="row" id="c_btn"></div>
+<pre id="c_code"></pre>
+<p id="c_txt"></p>
+</div>
+<div id="q4"></div>
+
+<h2 id="e5"><span class="step">5</span>La pile : push, pop, call, ret, alignement</h2>
+<div class="card">
+<ul>
+<li>La pile grandit vers les adresses basses. <code>push</code> : <code>rsp -= 8</code> puis écriture. <code>pop</code> : lecture puis <code>rsp += 8</code>.</li>
+<li><code>call f</code> empile l'adresse de retour (<code>%rip</code>) puis saute. <code>ret</code> la dépile dans <code>%rip</code>. Une fonction doit rendre la pile comme elle l'a trouvée avant <code>ret</code>.</li>
+<li>Stack frame : <code>push %rbp ; mov %rsp, %rbp ; sub $N, %rsp</code> au début, <code>mov %rbp, %rsp ; pop %rbp</code> (ou <code>leave</code>) à la fin. Les locales sont en <code>-k(%rbp)</code>.</li>
+<li>Alignement : juste avant un <code>call</code>, <code>%rsp</code> est un multiple de 16. À l'entrée de la fonction, après le <code>call</code>, il vaut 8 modulo 16. Donc « après un appel la pile est toujours désalignée » est faux : ça dépend de l'instant.</li>
+<li>Un appel système (<code>syscall</code>) ne passe pas son numéro par la pile : numéro dans <code>%rax</code>, arguments en registres.</li>
+</ul>
+<h3>Schéma : déroule la fonction pas à pas</h3>
+<pre>main: call func
+func: push %rbx
+      push %r12
+      pop  %r12
+      pop  %rbx
+      ret</pre>
+<div class="row"><button id="s_next">Instruction suivante</button><button class="sec" id="s_rst">Recommencer</button></div>
+<div class="grid2"><div><div class="mu">Pile (en haut : adresses hautes)</div><div class="stk" id="s_stack"></div></div><div id="s_info"></div></div>
+</div>
+<div id="q5"></div>
+
+<h2 id="e6"><span class="step">6</span>ABI System V : arguments, retour, registres à sauvegarder</h2>
+<div class="card">
+<ul>
+<li>Arguments entiers et pointeurs, dans l'ordre : <code>rdi, rsi, rdx, rcx, r8, r9</code>. Du 7e au dernier : sur la pile (poussés du dernier au premier). Valeur de retour : <code>rax</code>.</li>
+<li>Selon la taille : <code>int</code> dans <code>edi</code>, <code>long</code> dans <code>rdi</code>, <code>short</code> dans <code>di</code>, <code>char</code> dans <code>dil</code>.</li>
+<li>À sauvegarder par la fonction appelée (callee-saved) : <code>rbx, rbp, r12, r13, r14, r15</code>. Les autres (<code>rax, rcx, rdx, rsi, rdi, r8 à r11</code>) peuvent être écrasés par l'appelée.</li>
+<li>Structure passée par valeur : 16 octets ou moins, éclatée dans les registres par blocs de 8 octets. Plus de 16 octets : recopiée sur la pile.</li>
+<li>Méthode « Où est Waldo ? » : repérer où l'argument arrive (registre selon sa position), puis suivre les copies (<code>mov %edi, -4(%rbp)</code>).</li>
+</ul>
+<h3>Schéma : où arrivent les arguments ?</h3>
+<div class="row" id="p_btn"></div>
+<pre id="p_code"></pre>
+<table id="p_tab"></table>
+<p id="p_txt" class="mu"></p>
+</div>
+<div id="q6"></div>
+
+</div><script>
+function $(id){return document.getElementById(id)}
+function mkqcm(box, items){
+  var done=0, good=0;
+  items.forEach(function(it,qi){
+    var d=document.createElement('div'); d.className='card';
+    d.innerHTML='<p><b>Mini-QCM '+(qi+1)+'.</b> '+it.q+'</p>';
+    var why=document.createElement('div'); why.className='why'; why.style.display='none';
+    var btns=[];
+    it.o.forEach(function(t,i){
+      var b=document.createElement('button'); b.className='opt'; b.innerHTML=t;
+      b.onclick=function(){
+        if(d.dataset.done) return; d.dataset.done=1;
+        btns.forEach(function(x,j){ if(j===it.a) x.classList.add('good'); });
+        if(i!==it.a) b.classList.add('bad'); else good++;
+        why.innerHTML=(i===it.a?'<b class="ok">Juste.</b> ':'<b class="ko">Faux.</b> ')+it.why;
+        why.style.display='block'; done++;
+        if(box.onscore) box.onscore();
+      };
+      btns.push(b); d.appendChild(b);
+    });
+    d.appendChild(why); box.appendChild(d);
+  });
+}
+var boxes=[];
+function reg(box){ box.onscore=function(){ var g=0,d=0; boxes.forEach(function(b){ b.querySelectorAll('.card').forEach(function(c){ if(c.dataset.done){d++; if(c.querySelector('.opt.bad')===null) g++;} }); }); $('sc').textContent=g+' / '+d; }; boxes.push(box); }
+var toc=$('toc'); ['Registres','Adressage','Drapeaux','Contrôle','Pile','ABI'].forEach(function(t,i){ var a=document.createElement('a'); a.href='#e'+(i+1); a.className='badge'; a.textContent=(i+1)+'. '+t; toc.appendChild(a); });
+
+/* ---- Etape 1 ---- */
+var FAM={rax:['rax','eax','ax','al'],rbx:['rbx','ebx','bx','bl'],rcx:['rcx','ecx','cx','cl'],rdx:['rdx','edx','dx','dl'],rsi:['rsi','esi','si','sil'],rdi:['rdi','edi','di','dil'],rbp:['rbp','ebp','bp','bpl'],r9:['r9','r9d','r9w','r9b']};
+var SZ=[8,4,2,1], SUF={8:'q',4:'l',2:'w',1:'b'}, CT={8:'long, long long, pointeur',4:'int, unsigned int, float',2:'short',1:'char, unsigned char'};
+var curF='rax', curS=1;
+function drawReg(){
+  var svg=$('regsvg'), h='', n=SZ[curS];
+  for(var i=0;i<8;i++){ var x=10+(7-i)*66, on=(i<n);
+    h+='<rect x="'+x+'" y="8" width="64" height="34" rx="4" class="'+(on?'hi':'box')+'"/><text x="'+(x+32)+'" y="30" text-anchor="middle" font-size="13" style="'+(on?'fill:var(--dark)':'')+'">octet '+i+'</text>'; }
+  h+='<text x="10" y="62" font-size="12" style="fill:var(--mu)">bits hauts</text><text x="550" y="62" font-size="12" text-anchor="end" style="fill:var(--mu)">bits bas</text>';
+  svg.innerHTML=h;
+  var nm=FAM[curF][curS], b=SZ[curS];
+  $('regtxt').innerHTML='<b>%'+nm+'</b> : '+b+' octet'+(b>1?'s':'')+' ('+(b*8)+' bits), suffixe <code>'+SUF[b]+'</code>, typique pour '+CT[b]+'.'+(b===4?' Écrire dedans met à zéro la moitié haute du registre 64 bits.':'');
+  document.querySelectorAll('#fam button').forEach(function(x){x.classList.toggle('on',x.dataset.k===curF)});
+  document.querySelectorAll('#siz button').forEach(function(x){x.classList.toggle('on',+x.dataset.k===curS)});
+}
+Object.keys(FAM).forEach(function(k){ var b=document.createElement('button'); b.className='sec'; b.textContent=k==='r9'?'r9 (r8 à r15)':k; b.dataset.k=k; b.onclick=function(){curF=k;drawReg()}; $('fam').appendChild(b); });
+SZ.forEach(function(s,i){ var b=document.createElement('button'); b.className='sec'; b.textContent=(s*8)+' bits'; b.dataset.k=i; b.onclick=function(){curS=i;drawReg()}; $('siz').appendChild(b); });
+drawReg();
+var q1=$('q1'); reg(q1); mkqcm(q1,[
+ {q:'Combien d\'octets peut contenir <code>%r9w</code> ?',o:['1','2','4','8'],a:1,why:'Le suffixe <code>w</code> (word) désigne les 16 bits bas, donc 2 octets. <code>d</code> = 4 octets, <code>b</code> = 1, sans suffixe = 8.'},
+ {q:'<code>movb -8(%rbp), %dl</code> : type le plus probable de la donnée lue ?',o:['int','unsigned char','char *','short'],a:1,why:'<code>movb</code> et <code>%dl</code> manipulent 1 octet : c\'est un <code>char</code> (<code>unsigned char</code> est la réponse attendue dans l\'annale).'},
+ {q:'<code>movl -28(%rbp), %rdx</code> : que se passe-t-il ?',o:['Ça lit un int','Ça lit un long','Ça ne compile pas','On ne peut pas savoir'],a:2,why:'Le suffixe <code>l</code> annonce 4 octets mais <code>%rdx</code> en fait 8 : taille incohérente, l\'assembleur refuse. Il faudrait <code>%edx</code> ou <code>movq</code>.'}
+]);
+
+/* ---- Etape 2 ---- */
+function num(s){ s=String(s).trim(); var v=(s.indexOf('0x')===0||s.indexOf('-0x')===0)?parseInt(s,16):parseInt(s,10); return isNaN(v)?0:v; }
+function calcA(){
+  var b=num($('a_base').value), i=num($('a_idx').value), sc=+$('a_sc').value, d=num($('a_dp').value);
+  var ad=d+b+i*sc;
+  $('a_out').textContent='adresse = '+d+' + 0x'+b.toString(16)+' + '+i+' × '+sc+'\n        = 0x'+ad.toString(16);
+  var t={1:'échelle 1 : éléments d\'un octet (char, unsigned char).',2:'échelle 2 : éléments de 2 octets (short).',4:'échelle 4 : éléments de 4 octets (int, unsigned int, float).',8:'échelle 8 : éléments de 8 octets (long, long long, double, pointeur) : plusieurs réponses valables, on ne tranche pas.'};
+  $('a_hint').textContent=t[sc];
+}
+['a_base','a_idx','a_sc','a_dp'].forEach(function(id){$(id).oninput=calcA;$(id).onchange=calcA}); calcA();
+var BT={b_mov1:'<code>mov str, %rdi</code> : lit 8 octets en mémoire à l\'adresse de <code>str</code> (les premiers caractères de la chaîne) et les met dans <code>%rdi</code>. Ce n\'est pas un pointeur : <code>puts</code> plante. Code non valide.',b_mov2:'<code>mov $str, %rdi</code> : le <code>$</code> charge l\'adresse du label comme une constante. <code>%rdi</code> contient bien un pointeur vers la chaîne. Valide.',b_lea:'<code>lea str(%rip), %rdi</code> : calcule l\'adresse sans lire la mémoire, forme indépendante de la position (PIE). Valide aussi.'};
+Object.keys(BT).forEach(function(k){ $(k).onclick=function(){ $('b_txt').innerHTML=BT[k]; }; });
+var q2=$('q2'); reg(q2); mkqcm(q2,[
+ {q:'<code>mov (%rdi,%rcx,8), %rax</code> : type le plus probable de ce qu\'on lit ?',o:['Tableau de char','Tableau de int','Tableau d\'éléments de 8 octets (long, long long, pointeurs)','Tableau de short'],a:2,why:'Échelle 8 et destination 64 bits : éléments de 8 octets. C\'est ambigu entre <code>long</code>, <code>long long</code>, <code>void *</code>, donc toutes ces réponses sont acceptées, mais pas <code>int</code>.'},
+ {q:'Pour passer l\'adresse de la chaîne <code>str</code> à <code>puts</code>, on écrit :',o:['<code>mov str, %rdi</code>','<code>mov $str, %rdi</code>','<code>mov (str), %rdi</code>','<code>push str</code>'],a:1,why:'Le <code>$</code> donne l\'adresse du label. Sans <code>$</code>, on lit le contenu de la mémoire à cette adresse.'}
+]);
+
+/* ---- Etape 3 ---- */
+function i32(s){ return num(s)|0; }
+function calcF(){
+  var dst=i32($('f_a').value), src=i32($('f_b').value);
+  var res=(dst-src)|0;
+  var ZF=res===0?1:0, SF=res<0?1:0, CY=((dst>>>0)<(src>>>0))?1:0, OF=(((dst^src)&(dst^res))<0)?1:0;
+  $('f_out').textContent='cmp $'+src+', %reg    avec %reg = '+dst+'\ncalcule '+dst+' - '+src+' = '+res+'\nZF='+ZF+'  SF='+SF+'  CF='+CY+'  OF='+OF;
+  var J=[['je / jz','ZF=1',ZF===1],['jne / jnz','ZF=0',ZF===0],['jl','SF≠OF',SF!==OF],['jle','ZF=1 ou SF≠OF',ZF===1||SF!==OF],['jg','ZF=0 et SF=OF',ZF===0&&SF===OF],['jge','SF=OF',SF===OF],['jb (non signé)','CF=1',CY===1],['jbe','CF=1 ou ZF=1',CY===1||ZF===1],['ja','CF=0 et ZF=0',CY===0&&ZF===0],['jae','CF=0',CY===0]];
+  var h='<tr><th>Saut</th><th>Condition</th><th>Pris ?</th></tr>';
+  J.forEach(function(j){ h+='<tr><td><code>'+j[0]+'</code></td><td>'+j[1]+'</td><td class="'+(j[2]?'ok':'ko')+'">'+(j[2]?'oui':'non')+'</td></tr>'; });
+  $('f_tab').innerHTML=h;
+}
+$('f_a').oninput=calcF; $('f_b').oninput=calcF; calcF();
+var q3=$('q3'); reg(q3); mkqcm(q3,[
+ {q:'Quel registre est lu par <code>jge 0x4060d1</code> ?',o:['%rax','%rcx','%rflags','%rip'],a:2,why:'Un saut conditionnel lit les drapeaux (<code>%rflags</code>). Il écrit <code>%rip</code> s\'il est pris, mais ne le « lit » pas pour décider.'},
+ {q:'Après <code>cmpl $5, %eax</code> avec <code>%eax = 5</code>, le saut <code>jne</code> est-il pris ?',o:['Oui','Non'],a:1,why:'5 - 5 = 0 donc ZF=1 ; <code>jne</code> saute si ZF=0, il ne part pas.'},
+ {q:'Quel registre lit une instruction préfixée par <code>rep</code> pour savoir combien de fois répéter ?',o:['%rdx','%r8','%rcx','%rflags'],a:2,why:'Le compteur de <code>rep</code> est <code>%rcx</code>, décrémenté à chaque tour. Et <code>repe</code> / <code>repz</code> sont deux noms pour le même préfixe : pas de différence.'}
+]);
+
+/* ---- Etape 4 ---- */
+var CTL={
+'if/else':{c:'  testb $1, %dl\n  jne   .Lfin        # saut vers l\'AVANT\n  movl  %edx, %eax   # bloc "pair"\n  sarl  %eax\n.Lfin:\n  ret',t:'Un test, un seul saut vers l\'avant, pas de retour. C\'est un <b>if/else</b>. (Aucune boucle car aucun saut vers une adresse plus basse.)'},
+'for':{c:'  xorl  %ebx, %ebx   # i = 0\n.Lb:\n  movl  %ebx, %edi\n  addl  $1, %ebx     # i++\n  call  trait\n  cmpl  $7, %ebx     # i != 7 ?\n  jne   .Lb          # saut vers l\'ARRIERE',t:'Compteur initialisé à 0, incrémenté, comparé à une constante : <b>for</b>. Ici <code>trait</code> est appelée 7 fois.'},
+'while':{c:'  movl  $1, (%rsp)\n.Lw:\n  leaq  16(%rsp), %rsi\n  movq  %rsp, %rdi\n  call  lire         # modifie la mémoire\n  movl  16(%rsp), %eax\n  cmpl  %eax, (%rsp)\n  jne   .Lw          # condition sur une valeur changée par l\'appel',t:'Saut arrière, mais pas de compteur : la condition dépend de ce que l\'appel a écrit en mémoire. C\'est un <b>while</b> (ou do-while).'},
+'switch':{c:'  subl  $97, %eax\n  cmpb  $4, %al\n  ja    .Ldef        # hors intervalle : default\n  movzbl %al, %eax\n  jmp   *.Ltab(,%rax,8) # saut indirect via une table',t:'Soustraction de la première valeur (97 = \'a\'), borne, puis <b>saut indirect dans une table</b> (<code>jmp *table(,%rax,8)</code>) : c\'est un <b>switch</b>.'}
+};
+Object.keys(CTL).forEach(function(k){ var b=document.createElement('button'); b.className='sec'; b.textContent=k; b.onclick=function(){ $('c_code').textContent=CTL[k].c; $('c_txt').innerHTML=CTL[k].t; document.querySelectorAll('#c_btn button').forEach(function(x){x.classList.toggle('on',x===b)}); }; $('c_btn').appendChild(b); });
+$('c_btn').firstChild.click();
+var q4=$('q4'); reg(q4); mkqcm(q4,[
+ {q:'Repérage : <code>cmpb $4, %al ; ja .L2 ; jmp *.L4(,%rax,8)</code>. Quelle structure ?',o:['for','while','switch','if/else'],a:2,why:'Le <code>jmp *table(,%rax,8)</code> est la signature d\'un switch (table de sauts), précédé du test de borne <code>ja default</code>.'},
+ {q:'<code>xorl %ebx,%ebx</code> avant l\'étiquette, <code>addl $1,%ebx ; cmpl $10,%ebx ; jne</code> en bas. Structure ?',o:['for','while','switch','if/else'],a:0,why:'Compteur initialisé, incrémenté, comparé à une borne fixe : for. La boucle s\'exécute 10 fois.'},
+ {q:'Un seul <code>jne</code> vers une étiquette située plus bas, aucun saut en arrière. Structure ?',o:['for','while','switch','if/else'],a:3,why:'Sans saut vers l\'arrière, il n\'y a pas de boucle. Un test + saut vers l\'avant = if/else.'}
+]);
+
+/* ---- Etape 5 ---- */
+var ST=[
+ {t:'État initial, avant le call. rsp est aligné sur 16.',stack:[],rsp:0x1000,ins:'(rien)'},
+ {t:'call func : empile l\'adresse de retour, saute dans func. À l\'entrée, rsp ≡ 8 mod 16.',stack:['adr. retour (0x5)'],rsp:0x0ff8,ins:'call func'},
+ {t:'push %rbx : rsp diminue de 8, rbx est sauvegardé (registre callee-saved).',stack:['adr. retour (0x5)','%rbx'],rsp:0x0ff0,ins:'push %rbx'},
+ {t:'push %r12 : même chose pour r12.',stack:['adr. retour (0x5)','%rbx','%r12'],rsp:0x0fe8,ins:'push %r12'},
+ {t:'pop %r12 : on restaure dans l\'ordre inverse, rsp augmente de 8.',stack:['adr. retour (0x5)','%rbx'],rsp:0x0ff0,ins:'pop %r12'},
+ {t:'pop %rbx : la pile est revenue au niveau de l\'adresse de retour.',stack:['adr. retour (0x5)'],rsp:0x0ff8,ins:'pop %rbx'},
+ {t:'ret : dépile l\'adresse de retour dans rip. rsp retrouve sa valeur d\'avant le call.',stack:[],rsp:0x1000,ins:'ret'}
+];
+var si=0;
+function drawS(){
+  var s=ST[si], h='';
+  if(!s.stack.length) h='<div class="mu" style="padding:6px">(rien de nouveau)</div>';
+  s.stack.forEach(function(c,i){ var cur=(i===s.stack.length-1); h+='<div class="cell'+(cur?' cur':'')+'"><span>'+c+'</span><span>'+(cur?'← rsp':'')+'</span></div>'; });
+  $('s_stack').innerHTML=h;
+  var m=s.rsp%16;
+  $('s_info').innerHTML='<p><b>'+s.ins+'</b></p><p>'+s.t+'</p><p class="mono">rsp = 0x7ffc'+('0000'+s.rsp.toString(16)).slice(-4)+'<br>rsp mod 16 = '+m+' : <b class="'+(m===0?'ok':'ko')+'">'+(m===0?'aligné':'désaligné')+'</b></p>';
+  $('s_next').disabled=(si===ST.length-1);
+}
+$('s_next').onclick=function(){ if(si<ST.length-1){si++;drawS();} };
+$('s_rst').onclick=function(){ si=0; drawS(); };
+drawS();
+var q5=$('q5'); reg(q5); mkqcm(q5,[
+ {q:'Que fait <code>push %rax</code> sur <code>%rsp</code> ?',o:['Il augmente de 8','Il diminue de 8','Il ne change pas','Il saute à une adresse fixe'],a:1,why:'La pile grandit vers les adresses basses : push décrémente rsp de la taille de la valeur (8 octets) puis écrit. Erreur classique : répondre « augmente ».'},
+ {q:'<code>rsp = 0x7fffffff8884</code> : est-il aligné sur 16 ?',o:['Oui','Non'],a:1,why:'Un nombre est multiple de 16 si son dernier chiffre hexadécimal est 0. Ici c\'est 4 : non aligné.'},
+ {q:'Un programme pousse l\'adresse de la fonction système sur la pile avant <code>syscall</code>. Vrai ou faux ?',o:['Vrai','Faux'],a:1,why:'Faux : le numéro de l\'appel système va dans <code>%rax</code>, les arguments dans <code>rdi, rsi, rdx, r10, r8, r9</code>, puis <code>syscall</code> suffit.'}
+]);
+
+/* ---- Etape 6 ---- */
+var PR=[
+ {n:'3 arguments',c:'void f(int a, int b, long c);',r:[['a (int)','%edi'],['b (int)','%esi'],['c (long)','%rdx']],t:'int en 32 bits (edi, esi), long en 64 bits (rdx).'},
+ {n:'6 arguments variés',c:'void f(long a, int b, long c,\n       short d, long e, int f);',r:[['a (long)','%rdi'],['b (int)','%esi'],['c (long)','%rdx'],['d (short)','%cx'],['e (long)','%r8'],['f (int)','%r9d']],t:'Six registres, la taille du type choisit le nom (rdi / esi / cx / r9d).'},
+ {n:'8 arguments',c:'void f(int a, int b, int c, int d,\n       int e, int f, int g, long h);',r:[['a','%edi'],['b','%esi'],['c','%edx'],['d','%ecx'],['e','%r8d'],['f','%r9d'],['g','pile (8(%rsp) à l\'entrée)'],['h','pile (16(%rsp) à l\'entrée)']],t:'À partir du 7e : pile, chacun dans un emplacement de 8 octets, poussés du dernier au premier.'},
+ {n:'struct ≤ 16 octets',c:'typedef struct { int a, b; long c; } s1;\nvoid f(s1 elem);',r:[['elem.a + elem.b (8 octets)','%rdi'],['elem.c (8 octets)','%rsi']],t:'16 octets : éclatée en deux blocs de 8 dans des registres.'},
+ {n:'struct > 16 octets',c:'typedef struct { int a, b; long c, d; } s2;\nvoid f(s2 elem);',r:[['elem entière (24 octets)','copiée sur la pile']],t:'Plus de 16 octets : toute la structure est copiée sur la pile.'},
+ {n:'pointeur vers struct',c:'void f(s1 *elem);',r:[['elem (adresse)','%rdi']],t:'Un pointeur est un entier de 8 octets : un seul registre.'}
+];
+PR.forEach(function(p,i){ var b=document.createElement('button'); b.className='sec'; b.textContent=p.n; b.onclick=function(){ $('p_code').textContent=p.c; var h='<tr><th>Argument</th><th>Où ?</th></tr>'; p.r.forEach(function(r){h+='<tr><td>'+r[0]+'</td><td><code>'+r[1]+'</code></td></tr>';}); $('p_tab').innerHTML=h; $('p_txt').textContent=p.t+' Retour : %rax. Callee-saved : rbx, rbp, r12 à r15.'; document.querySelectorAll('#p_btn button').forEach(function(x){x.classList.toggle('on',x===b)}); }; $('p_btn').appendChild(b); });
+$('p_btn').firstChild.click();
+var q6=$('q6'); reg(q6); mkqcm(q6,[
+ {q:'Dans quel registre arrive le 3e argument entier d\'une fonction ?',o:['%rsi','%rdx','%rcx','%r8'],a:1,why:'Ordre : rdi, rsi, rdx, rcx, r8, r9. Le 3e est <code>rdx</code> (<code>edx</code> pour un int).'},
+ {q:'Quel registre la fonction appelée doit-elle sauvegarder avant de l\'utiliser ?',o:['%rax','%rcx','%rbx','%rdi'],a:2,why:'<code>rbx</code> est callee-saved (avec rbp, r12 à r15). rax, rcx, rdi sont des registres « brouillon » que l\'appelée peut écraser.'},
+ {q:'Où est waldo ? <code>int get(int *a, int waldo) { return a[waldo]; }</code> compilé en <code>mov (%rdi,%rsi,4), %eax</code>',o:['%rdi','%rsi','%rax','%rcx'],a:1,why:'<code>a</code> est le 1er argument (rdi), <code>waldo</code> le 2e (rsi). L\'accès <code>(%rdi,%rsi,4)</code> confirme : rdi = base, rsi = index, 4 = taille d\'un int.'}
+]);
+</script></body></html>

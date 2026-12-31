@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ASM : fiche ciblée</title>
+<style>
+:root{color-scheme:dark;--bg:#12151b;--card:#181c24;--bd:#2c3340;--tx:#e6e8ec;--mu:#9aa3b2;--ac:#7aa2ff;--ok:#3fb96b;--ko:#ff6b5e;--code:#0f1218;--soft:#1d222c;--note:#141820;--dark:#0f1115}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:14px}
+a{color:var(--ac)}
+.top{font-size:.92rem;margin-bottom:6px}
+h1{font-size:1.55rem;margin:.3em 0 .2em;line-height:1.25}
+h2{font-size:1.2rem;margin:1.5em 0 .4em;color:var(--ac)}
+h3{font-size:1.02rem;margin:1.1em 0 .3em}
+p{margin:.5em 0}
+ul,ol{padding-left:1.25em;margin:.4em 0}
+li{margin:.2em 0}
+.mu{color:var(--mu)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;background:var(--code);border:1px solid var(--bd);border-radius:4px;padding:0 4px;font-size:.9em;word-break:break-word}
+table{border-collapse:collapse;width:100%;font-size:.9rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--bd);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+@media print{
+:root{color-scheme:light;--bg:#fff;--card:#fff;--bd:#999;--tx:#000;--mu:#333;--ac:#1a3fa0;--ok:#0d6b2f;--ko:#a3150b;--code:#f3f3f3;--soft:#eee;--note:#f6f6f6;--dark:#fff}
+body{background:#fff;color:#000}
+a{color:#000}
+h3,tr{break-inside:avoid}
+}
+</style></head><body><div class="wrap">
+<div class="top"><a href="index.html">Sommaire</a> · <a href="cours.html">Cours</a> · <a href="examen-blanc.html">Examen blanc</a> · <a href="express.html">Express</a></div>
+
+<h1>ASM : fiche ciblée</h1>
+<p class="mu">Basée sur les deux annales S5 disponibles (QCM de décembre 2023 et de décembre 2024) et sur les supports de cours. Les deux sujets se recoupent énormément : la plupart des questions reviennent d'une année sur l'autre.</p>
+
+<h2>1. Ce qui tombe (et ce que ça rapporte)</h2>
+<table>
+<tr><th>Question type</th><th>2023</th><th>2024</th><th>Rentabilité</th></tr>
+<tr><td>Combien d'octets dans un registre (<code>r9w, rbp, ebx, r9d, eax, edx</code>)</td><td>oui</td><td>oui (4 questions)</td><td>★★★ par cœur, 2 min</td></tr>
+<tr><td>Type probable d'une donnée depuis l'instruction (<code>movb -8(%rbp),%dl</code>, <code>(%rdi,%rcx,8)</code>, <code>movl ..., %rdx</code> qui ne compile pas)</td><td>oui</td><td>oui</td><td>★★★</td></tr>
+<tr><td>Registre typique pour char / long</td><td>oui</td><td>oui</td><td>★★★</td></tr>
+<tr><td>4 morceaux de code : lequel contient if/else, while, for, switch</td><td>oui (6 pts)</td><td>oui (1,5 pt)</td><td>★★★ méthode ci-dessous</td></tr>
+<tr><td>Effet de <code>push</code> sur <code>rsp</code></td><td>oui</td><td>oui</td><td>★★★</td></tr>
+<tr><td>Pile alignée ? (adresse en hexa, ou « après un call, toujours désalignée »)</td><td>oui (2 q.)</td><td>oui (2 q.)</td><td>★★★</td></tr>
+<tr><td>Code valide selon l'ABI : <code>mov str,%rdi</code> au lieu de <code>mov $str,%rdi</code></td><td>oui (2 pts)</td><td>oui</td><td>★★★</td></tr>
+<tr><td>Un programme empile l'adresse de syscall avant <code>syscall</code> : faux</td><td>oui</td><td>oui</td><td>★★★</td></tr>
+<tr><td>Quel registre lit <code>jge</code> : rflags</td><td>oui</td><td>oui</td><td>★★★</td></tr>
+<tr><td>Registres lus par <code>rep</code> (rcx), différence <code>repz/repe</code> (aucune)</td><td></td><td>oui</td><td>★★</td></tr>
+<tr><td>Registres callee-saved (rbx, r13, r15 parmi une liste)</td><td>oui</td><td></td><td>★★</td></tr>
+<tr><td>Division non signée par 2 : <code>shr $1</code></td><td></td><td>oui</td><td>★★</td></tr>
+<tr><td>« Où est Waldo ? » (index, pointeur, argument)</td><td></td><td>oui (2 pts)</td><td>★★ (vu en cours)</td></tr>
+<tr><td>Différence <code>.S</code> / <code>.s</code> : le préprocesseur C (macros, <code>#include</code>)</td><td>oui</td><td></td><td>★</td></tr>
+</table>
+<p class="mu">Rentabilité = probabilité de tomber × points ÷ temps d'apprentissage. Les ★★★ sont tombés les deux années. Le cours de novembre 2025 couvre en plus les arguments sur la pile et les structures par valeur : pas vu en annale, à survoler (étape 6 du cours).</p>
+
+<h2>2. Méthodes types pas à pas</h2>
+
+<h3>A. Taille d'un registre en octets</h3>
+<ol>
+<li>Sans préfixe : <code>rax, rbp, r9</code> : 8 octets.</li>
+<li>Préfixe <code>e</code> ou suffixe <code>d</code> (<code>eax, r9d</code>) : 4.</li>
+<li>Deux lettres sans <code>e</code> (<code>ax, cx, si</code>) ou suffixe <code>w</code> (<code>r9w</code>) : 2.</li>
+<li>Suffixe en <code>l/h</code> ou <code>b</code> (<code>al, dl, sil, r9b</code>) : 1.</li>
+</ol>
+
+<h3>B. Quel est le type de la donnée ?</h3>
+<ol>
+<li>Lire le suffixe et le registre : <code>movb</code>/<code>%dl</code> = 1 octet (char), <code>movw</code> = short, <code>movl</code>/<code>%eax</code> = int, <code>movq</code>/<code>%rax</code> = 8 octets.</li>
+<li>Si la taille du suffixe et celle du registre diffèrent nettement (<code>movl</code> avec <code>%rdx</code>) : « ne compile pas ».</li>
+<li>S'il y a <code>(base,index,échelle)</code> : l'échelle = taille de l'élément : tableau.</li>
+<li>Échelle ou taille 8 : plusieurs types valides (long, long long, pointeur) : cocher toutes les réponses valables ; « on ne peut pas savoir » est faux dans ce cas.</li>
+<li>Cas vu en 2023 : <code>movb -8(%rbp),%edx</code> (suffixe 1 octet, registre de 4 octets) a été corrigé « ambigu ».</li>
+</ol>
+
+<h3>C. Quelle structure de contrôle ?</h3>
+<ol>
+<li>Cherche d'abord <code>jmp *table(,%rax,8)</code> : switch, fini.</li>
+<li>Y a-t-il un saut vers une adresse plus basse (étiquette déjà passée) ? Non : if/else.</li>
+<li>Oui, c'est une boucle. Compteur <code>xor reg,reg</code> + <code>add $1</code> + <code>cmp $borne</code> : for.</li>
+<li>Sinon la condition de sortie dépend d'une valeur mise à jour par un appel ou dans le corps : while.</li>
+</ol>
+
+<h3>D. Où est Waldo ?</h3>
+<ol>
+<li>Écris les arguments dans l'ordre : <code>rdi, rsi, rdx, rcx, r8, r9</code> (taille selon le type).</li>
+<li>Repère le rang de waldo dans la signature : il arrive dans le registre correspondant, au tout début.</li>
+<li>Suis les copies : <code>mov %edi,-4(%rbp)</code> le range aussi à <code>-4(%rbp)</code>, un <code>mov -4(%rbp),%eax</code> le met dans <code>%eax</code>.</li>
+<li>Pour <code>matrix[row]</code> avec <code>int **</code> : l'adresse est <code>(%rdi,%rsi,8)</code> (pointeurs de 8 octets), la valeur chargée est un <code>int *</code>.</li>
+<li>Avant la première instruction, seul le registre d'argument convient.</li>
+</ol>
+
+<h3>E. Alignement de la pile</h3>
+<ol>
+<li>Regarde le dernier chiffre hexa de <code>rsp</code> : <code>0</code> = multiple de 16 = aligné.</li>
+<li>Juste avant <code>call</code> : doit être aligné. À l'entrée de la fonction : rsp ≡ 8 (mod 16). Après un <code>push %rbp</code> : aligné de nouveau.</li>
+<li>« Après un appel, la pile est toujours désalignée » : faux (ça dépend de l'instant et des push).</li>
+</ol>
+
+<h3>F. Une fonction est-elle valide selon l'ABI ?</h3>
+<ol>
+<li>Les adresses de labels passent avec <code>$</code> (<code>mov $str,%rdi</code>) ou <code>lea str(%rip),%rdi</code>.</li>
+<li>Argument dans le bon registre, retour dans <code>rax</code> (<code>mov $0,%eax</code> pour main).</li>
+<li>Callee-saved rétablis avant <code>ret</code> ; <code>push</code>/<code>pop</code> équilibrés ; pile alignée avant chaque <code>call</code>.</li>
+</ol>
+
+<h2>3. À savoir par cœur</h2>
+<table>
+<tr><th>Sujet</th><th>À retenir</th></tr>
+<tr><td>Arguments</td><td><code>rdi rsi rdx rcx r8 r9</code>, ensuite pile ; retour <code>rax</code></td></tr>
+<tr><td>Callee-saved</td><td><code>rbx rbp r12 r13 r14 r15</code></td></tr>
+<tr><td>Appel système</td><td>numéro dans <code>rax</code> ; args <code>rdi rsi rdx r10 r8 r9</code> ; instruction <code>syscall</code></td></tr>
+<tr><td>Types</td><td>char 1, short 2, int 4, long 8, pointeur 8</td></tr>
+<tr><td>push / pop</td><td><code>push</code> : rsp − 8 ; <code>pop</code> : rsp + 8</td></tr>
+<tr><td>call / ret</td><td><code>call</code> empile rip, <code>ret</code> le dépile</td></tr>
+<tr><td>Frame</td><td><code>push %rbp ; mov %rsp,%rbp ; sub $N,%rsp</code> … <code>leave ; ret</code></td></tr>
+<tr><td>Division par 2</td><td>non signé <code>shr $1</code>, signé <code>sar $1</code> (avec correction pour les négatifs)</td></tr>
+<tr><td>Sauts</td><td>signé : jl jle jg jge ; non signé : jb jbe ja jae ; tous lisent rflags</td></tr>
+<tr><td>.S contre .s</td><td><code>.S</code> passe par le préprocesseur C (macros, include)</td></tr>
+</table>
+
+<h2>4. Pièges classiques</h2>
+<ul>
+<li><b>push augmente rsp</b> : non, il diminue (a fait perdre des points en 2023).</li>
+<li><b>mov str,%rdi</b> sans <code>$</code> : lit le contenu, pas l'adresse.</li>
+<li><b>Taille incohérente</b> : <code>movl</code> avec un registre 64 bits ne compile pas.</li>
+<li><b>Syntaxe AT&amp;T à l'envers</b> : source puis destination. <code>cmp src,dst</code> calcule <code>dst − src</code>.</li>
+<li><b>sar au lieu de shr</b> pour un non signé (réponse fausse en 2024).</li>
+<li><b>REPZ vs REPE</b> : pas de différence.</li>
+<li><b>for contre while</b> : un compteur initialisé, incrémenté et comparé à une constante est un for.</li>
+<li><b>Alignement</b> : ne pas juger sur « un call vient d'avoir lieu », juger sur la valeur de rsp.</li>
+<li><b>Callee-saved ou caller-saved</b> : rax, rcx, rdx, rsi, rdi, r8 à r11 se perdent à chaque appel.</li>
+<li><b>Waldo</b> : à l'instant marqué, un argument peut encore être dans son registre d'origine.</li>
+</ul>
+<p class="mu">Durée du test et documents autorisés : non confirmés, ne rien supposer.</p>
+</div></body></html>

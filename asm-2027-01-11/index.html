@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ASM : sommaire des révisions</title>
+<style>
+:root{color-scheme:dark;--bg:#12151b;--card:#181c24;--bd:#2c3340;--tx:#e6e8ec;--mu:#9aa3b2;--ac:#7aa2ff;--ok:#3fb96b;--ko:#ff6b5e;--code:#0f1218;--soft:#1d222c;--note:#141820;--dark:#0f1115}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:14px}
+a{color:var(--ac)}
+.top{font-size:.92rem;margin-bottom:6px}
+h1{font-size:1.55rem;margin:.3em 0 .2em;line-height:1.25}
+h2{font-size:1.2rem;margin:1.5em 0 .4em;color:var(--ac)}
+h3{font-size:1.02rem;margin:1.1em 0 .3em}
+p{margin:.5em 0}
+ul,ol{padding-left:1.25em;margin:.4em 0}
+li{margin:.2em 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin:12px 0}
+.mu{color:var(--mu)}
+.ok{color:var(--ok)}.ko{color:var(--ko)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;background:var(--code);border:1px solid var(--bd);border-radius:4px;padding:0 4px;font-size:.9em;word-break:break-word}
+.badge{display:inline-block;border:1px solid var(--bd);border-radius:999px;padding:0 9px;font-size:.82rem;color:var(--mu);margin-right:4px}
+.tag-ok{border-color:var(--ok);color:var(--ok)}
+.tag-ko{border-color:var(--ko);color:var(--ko)}
+@media print{
+:root{color-scheme:light;--bg:#fff;--card:#fff;--bd:#999;--tx:#000;--mu:#333;--ac:#1a3fa0;--ok:#0d6b2f;--ko:#a3150b;--code:#f3f3f3;--soft:#eee;--note:#f6f6f6;--dark:#fff}
+body{background:#fff;color:#000}
+.card{break-inside:avoid}
+a{color:#000}
+}
+</style></head><body><div class="wrap">
+<div class="top"><a href="index.html">Sommaire</a></div>
+
+<h1>ASM : révisions pour l'EXAM ASM</h1>
+<div class="card">
+<p><span class="badge">Matière</span> ASM (assembleur x86-64), ING1 S5</p>
+<p><span class="badge">Date</span> lundi 11 janvier, 08:30 à 11:15 (créneau prévu)</p>
+<p><span class="badge">Format</span> QCM sur machine (plateforme Moodle d'examen) : choix unique ou multiple, vrai/faux, réponses courtes à taper. Les deux annales disponibles sont de ce type, une vingtaine de points.</p>
+<p><span class="badge">Durée</span> créneau de 2h45 annoncé ; les annales ont été bouclées en 25 à 30 minutes. La durée exacte du test n'est pas confirmée.</p>
+<p><span class="badge">Documents</span> non précisés : à vérifier auprès de l'enseignant. Prépare-toi sans.</p>
+<p class="mu">Aucun mail du prof ne détaille le programme : il est déduit des supports du cours (intro, ABI, pile, TD sur les drapeaux) et des annales de décembre 2023 et 2024, qui collent aux mêmes chapitres.</p>
+</div>
+
+<h2>Le programme en 5 lignes</h2>
+<div class="card">
+<ol>
+<li>Registres x86-64 et leurs tailles (<code>rax/eax/ax/al</code>, <code>r9d/r9w</code>), suffixes <code>b w l q</code>, syntaxe AT&amp;T, modes d'adressage, deviner le type d'une donnée.</li>
+<li>Drapeaux et sauts : <code>cmp</code>, <code>test</code>, <code>%rflags</code>, <code>jcc</code>, préfixes <code>rep/repe/repz</code>.</li>
+<li>Lire du code compilé : repérer if/else, while, for, switch (table de sauts), trouver où vit une variable (« Où est Waldo ? »).</li>
+<li>ABI System V : arguments <code>rdi rsi rdx rcx r8 r9</code>, retour <code>rax</code>, registres callee-saved, appels système.</li>
+<li>La pile : <code>push/pop</code>, <code>call/ret</code>, stack frame avec <code>rbp</code>, alignement sur 16, arguments sur la pile.</li>
+</ol>
+<p><span class="badge tag-ok">DANS</span> tout ce qui précède.</p>
+<p><span class="badge tag-ko">HORS (déduit)</span> SIMD/AVX et flottants en détail, ABI Windows, optimisations du compilateur, écrire de gros programmes de zéro, tout ce que les supports et annales ne traitent pas.</p>
+</div>
+
+<h2>Les pages et l'ordre conseillé</h2>
+<div class="card">
+<ol>
+<li><a href="cours.html"><b>Cours interactif</b></a> : 6 notions rentables, schéma à manipuler et mini-QCM corrigé pour chacune. À faire en premier (environ 1h).</li>
+<li><a href="fiche.html"><b>Fiche ciblée</b></a> : ce qui tombe d'après les annales, méthodes pas à pas, pièges. Pour fixer après le cours (30 min).</li>
+<li><a href="examen-blanc.html"><b>Examen blanc</b></a> : 20 questions, 35 minutes, minuteur, correction justifiée. À passer en conditions réelles une fois la fiche lue.</li>
+<li><a href="express.html"><b>Fiche express jour J</b></a> : une page lisible sur mobile, à relire le matin de l'examen.</li>
+</ol>
+</div>
+</div></body></html>

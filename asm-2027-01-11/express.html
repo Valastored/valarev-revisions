@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ASM : express jour J</title>
+<style>
+:root{color-scheme:dark;--bg:#12151b;--card:#181c24;--bd:#2c3340;--tx:#e6e8ec;--mu:#9aa3b2;--ac:#7aa2ff;--ok:#3fb96b;--ko:#ff6b5e;--code:#0f1218;--soft:#1d222c;--note:#141820;--dark:#0f1115}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:12px}
+a{color:var(--ac)}
+.top{font-size:.92rem;margin-bottom:6px}
+h1{font-size:1.5rem;margin:.3em 0 .2em}
+h2{font-size:1.1rem;margin:1.1em 0 .3em;color:var(--ac)}
+p{margin:.5em 0}
+ul{padding-left:1.2em;margin:.3em 0}
+li{margin:.25em 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:8px 0}
+.mu{color:var(--mu)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;background:var(--code);border:1px solid var(--bd);border-radius:4px;padding:0 4px;font-size:.88em;word-break:break-word}
+@media print{
+:root{color-scheme:light;--bg:#fff;--card:#fff;--bd:#999;--tx:#000;--mu:#333;--ac:#1a3fa0;--ok:#0d6b2f;--ko:#a3150b;--code:#f3f3f3;--soft:#eee;--note:#f6f6f6;--dark:#fff}
+body{background:#fff;color:#000;font-size:11pt}
+a{color:#000}
+.card{break-inside:avoid}
+}
+</style></head><body><div class="wrap">
+<div class="top"><a href="index.html">Sommaire</a></div>
+
+<h1>ASM : express jour J</h1>
+<p class="mu">À relire le matin. Lundi 11 janvier, 08:30. QCM sur machine.</p>
+
+<h2>Tailles</h2>
+<div class="card"><code>rax</code> 8 · <code>eax</code> / <code>r9d</code> 4 · <code>ax</code> / <code>r9w</code> 2 · <code>al</code> / <code>r9b</code> 1<br>
+Suffixes : <code>b</code> 1, <code>w</code> 2, <code>l</code> 4, <code>q</code> 8.<br>
+char 1, short 2, int 4, long et pointeur 8. Registre pour char : <code>cl</code> ; long : <code>rdx</code>.<br>
+Taille du suffixe ≠ taille du registre : <b>ne compile pas</b>.</div>
+
+<h2>Type d'une donnée</h2>
+<div class="card">Échelle de <code>(base,idx,échelle)</code> = taille d'un élément. 4 : int. 1 : char. 8 : long, long long, pointeur (cocher tout).</div>
+
+<h2>Pile</h2>
+<div class="card"><b>push : rsp − 8.</b> pop : rsp + 8.<br>
+call empile l'adresse de retour, ret la dépile.<br>
+Avant un call : rsp multiple de 16 (dernier chiffre hexa = 0). À l'entrée de la fonction : rsp ≡ 8 mod 16.<br>
+« Après un appel, toujours désalignée » : <b>faux</b>.<br>
+Frame : <code>push %rbp ; mov %rsp,%rbp ; sub $N,%rsp</code> … <code>leave ; ret</code>.</div>
+
+<h2>ABI System V</h2>
+<div class="card">Args : <code>rdi rsi rdx rcx r8 r9</code>, puis pile. Retour : <code>rax</code>.<br>
+À sauvegarder par l'appelée : <code>rbx rbp r12 r13 r14 r15</code>.<br>
+Syscall : numéro dans <code>rax</code>, args <code>rdi rsi rdx r10 r8 r9</code>. <b>Rien sur la pile.</b><br>
+Struct ≤ 16 octets : registres ; &gt; 16 : pile.</div>
+
+<h2>Drapeaux</h2>
+<div class="card"><code>cmp src,dst</code> = dst − src. Les <code>jcc</code> lisent <b>rflags</b>. <code>rep</code> lit <b>rcx</b>. <code>repe</code> = <code>repz</code> : aucune différence.<br>
+Signé jl jle jg jge ; non signé jb jbe ja jae.</div>
+
+<h2>Reconnaître</h2>
+<div class="card"><b>switch</b> : <code>jmp *table(,%rax,8)</code>.<br>
+<b>for</b> : compteur xor, add $1, cmp borne, saut arrière.<br>
+<b>while</b> : saut arrière, condition sur une valeur modifiée par un appel.<br>
+<b>if/else</b> : que des sauts vers l'avant.</div>
+
+<h2>Pièges</h2>
+<div class="card"><ul>
+<li><code>mov str,%rdi</code> lit le contenu. Il faut <code>mov $str,%rdi</code>.</li>
+<li>Non signé /2 : <code>shr $1</code>, pas <code>sar</code>.</li>
+<li>Waldo : l'argument n° k est dans le k-ième registre (rdi, rsi, rdx...), suis les <code>mov</code>.</li>
+<li><code>.S</code> = préprocesseur C (macros).</li>
+<li>Lire chaque question deux fois : les QCM d'annales reprennent les mêmes pièges.</li>
+</ul></div>
+<p class="mu"><a href="examen-blanc.html">Refaire l'examen blanc</a> si tu as 35 minutes.</p>
+</div></body></html>
